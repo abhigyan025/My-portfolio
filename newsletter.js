@@ -53,6 +53,39 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
   }
   renderClassics();
 
+  // Skeletons while content loads.
+  const bar = width => `<div class="sk" style="height:14px;width:${width};margin:10px 0"></div>`;
+  const card = `<div class="sk-item"><div class="sk sk-cover"></div>${bar("80%")}${bar("55%")}</div>`;
+  const put = (selector, html) => { const el = document.querySelector(selector); if (el) el.innerHTML = html; };
+  put(".books-grid", card.repeat(4));
+  put(".featured-grid", `<div class="sk sk-cover"></div><div>${bar("40%")}${bar("85%")}${bar("65%")}</div>`);
+  put("#aboutTimeline", bar("70%") + bar("50%"));
+  put("#essays .featured-essay", bar("30%") + bar("70%") + bar("55%"));
+  const clearSkeletons = selector => document.querySelectorAll(selector).forEach(el => el.remove());
+  const booksGrid = document.querySelector(".books-grid");
+  if (booksGrid) new MutationObserver(() => {
+    if (!booksGrid.querySelector(".sk")) setTimeout(() => clearSkeletons(".featured-grid .sk, .featured-grid > div:has(.sk)"), 0);
+  }).observe(booksGrid, { childList: true });
+  setTimeout(() => clearSkeletons(".sk-item, .sk"), 10000);
+
+  // Broken cover: try the repo's own image for that title, then a plain title cover.
+  const COVERS = [[/moonrise/i, "/Moonrise.jpg"], [/illusion/i, "/Illusion.jpg"], [/threads/i, "/Threads.jpg"],
+    [/teenager/i, "/Teenager.jpg"], [/i can/i, "/ICanForIAm.jpg"]];
+  document.addEventListener("error", event => {
+    const img = event.target;
+    if (img.tagName !== "IMG" || !img.closest(".books-grid, .featured-grid")) return;
+    const title = img.alt.replace(/ cover$/, "");
+    const local = COVERS.find(([pattern]) => pattern.test(title));
+    if (local && !img.dataset.retried) { img.dataset.retried = "1"; img.src = local[1]; return; }
+    img.replaceWith(Object.assign(document.createElement("div"), { className: "cover-fallback", textContent: title }));
+  }, true);
+
+  // Short intro, shown once per visit.
+  const intro = document.getElementById("intro");
+  let seen = false;
+  try { seen = sessionStorage.getItem("introSeen"); sessionStorage.setItem("introSeen", "1"); } catch (_) {}
+  if (intro) { if (seen) intro.remove(); else setTimeout(() => intro.classList.add("hide"), 1500); }
+
   const form = document.getElementById("subscribeForm");
   let signupMessage = "";
   form?.addEventListener("submit", event => {
@@ -110,6 +143,8 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    // Re-animating the name after load made it vanish and reappear.
+    window.animateHeroName = () => {};
     const original = window.applySiteSettings;
     if (typeof original !== "function") return;
     window.applySiteSettings = (raw = {}) => {
