@@ -5,6 +5,13 @@
   polish.href = "polish.css";
   document.head.append(polish);
 
+  // Drop an unmatched quotation mark from the "currently working on" title.
+  const fixTitle = () => {
+    const title = document.querySelector(".teaser h3");
+    if (title && title.textContent.split('"').length === 2) title.textContent = title.textContent.replace('"', "");
+  };
+  fixTitle();
+
   const form = document.getElementById("subscribeForm");
   let signupMessage = "";
   form?.addEventListener("submit", event => {
@@ -68,6 +75,7 @@
       // A blank field means "keep the text already on the page".
       const s = Object.fromEntries(Object.entries(raw).filter(([, v]) => String(v ?? "").trim() !== ""));
       original(s);
+      fixTitle();
       extras(s);
     };
   });
