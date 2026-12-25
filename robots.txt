@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://kumarabhigyan.com/sitemap.xml
+Sitemap: https://www.kumarabhigyan.ink/sitemap.xml
