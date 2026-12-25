@@ -1,5 +1,10 @@
 /* Site add-ons. Loaded before script.js (file name kept so index.html is unchanged). */
 (() => {
+  const polish = document.createElement("link");
+  polish.rel = "stylesheet";
+  polish.href = "polish.css";
+  document.head.append(polish);
+
   const form = document.getElementById("subscribeForm");
   let signupMessage = "";
   form?.addEventListener("submit", event => {
