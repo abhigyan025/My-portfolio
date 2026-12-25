@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>More Settings — Admin</title>
+<style>
+body{background:#0E0E10;color:#F4F1EA;font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:20px}
+a{color:#C9A35C}
+label{display:block;margin:12px 0;font-size:.9rem}
+input[type=text],input[type=password]{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;background:#1a1a1d;color:inherit;border:1px solid #444;border-radius:4px;font:inherit}
+button{padding:12px 18px;background:#C9A35C;color:#0E0E10;border:0;border-radius:4px;font:inherit}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<p><a href="/admin/">← Main admin panel</a></p>
+<h1>More Settings</h1>
+<form id="lock">
+  <label>Passphrase<input type="password" id="pass" autocomplete="current-password" required></label>
+  <button>Unlock</button>
+</form>
+<form id="settings" hidden>
+  <p>Leave a text box empty to keep the default.</p>
+  <div id="fields"></div>
+  <button>Save</button>
+</form>
+<p id="status" role="status"></p>
+<script>
+"use strict";
+const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
+const TEXT = {
+  readMoreLabel: "Read More button", readLessLabel: "Read Less button",
+  latestReleaseLabel: "Latest Release label", readDemoLabel: "Read Demo button",
+  buyLabel: "Buy button (book list)", buyEbookLabel: "Buy Ebook button (featured)",
+  comingSoonLabel: "Coming Soon label", showMoreLabel: "Show More button",
+  readingLabel: "“Reading:” label", writingLabel: "“Writing:” label",
+  emailPlaceholder: "Email box placeholder", signupMessage: "Message after pressing Notify Me",
+  titleSuffix: "Browser title after your name"
+};
+const HIDE = {
+  hideStats: "stats", hideNow: "Right now", hideQuote: "quote", hideTeaser: "Currently working on",
+  hideFeatured: "featured book", hideAbout: "About", hideBooks: "Books", hideReach: "Reach",
+  hideStories: "Short Stories", hideEssays: "Essays", hideUpdates: "Updates",
+  hideSubscribe: "Stay Updated", hideContact: "Contact"
+};
+const $ = id => document.getElementById(id);
+const say = message => { $("status").textContent = message; };
+let pass = "";
+
+function addField(key, label, type) {
+  const wrap = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = type;
+  input.name = key;
+  if (type === "checkbox") wrap.append(input, " Hide " + label);
+  else wrap.append(label, input);
+  $("fields").append(wrap);
+}
+Object.entries(TEXT).forEach(([k, l]) => addField(k, l, "text"));
+Object.entries(HIDE).forEach(([k, l]) => addField(k, l, "checkbox"));
+
+async function current() {
+  const response = await fetch(API + "?query=" + encodeURIComponent('*[_id=="siteSettings"][0]'), { cache: "no-store" });
+  if (!response.ok) throw new Error("Could not read current settings.");
+  return (await response.json()).result || {};
+}
+async function post(url, body) {
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(response.status === 401 ? "Incorrect passphrase." : "Request failed (" + response.status + ").");
+}
+
+$("lock").addEventListener("submit", async event => {
+  event.preventDefault();
+  say("Checking…");
+  try {
+    pass = $("pass").value;
+    await post("/api/verify", { pass });
+    const doc = await current();
+    for (const input of $("fields").querySelectorAll("input")) {
+      if (input.type === "checkbox") input.checked = doc[input.name] === "yes";
+      else input.value = doc[input.name] || "";
+    }
+    $("lock").hidden = true;
+    $("settings").hidden = false;
+    say("");
+  } catch (error) { say(error.message); }
+});
+
+$("settings").addEventListener("submit", async event => {
+  event.preventDefault();
+  say("Saving…");
+  try {
+    // Re-read first so fields saved in the main panel are not overwritten.
+    const doc = { ...(await current()), _id: "siteSettings", _type: "siteSettings" };
+    for (const input of $("fields").querySelectorAll("input")) {
+      doc[input.name] = input.type === "checkbox" ? (input.checked ? "yes" : "") : input.value.trim();
+    }
+    await post("/api/mutate", { action: "upsertSettings", doc, pass });
+    say("Saved.");
+  } catch (error) { say(error.message); }
+});
+</script>
+</body>
+</html>
