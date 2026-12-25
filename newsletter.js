@@ -12,6 +12,47 @@
   };
   fixTitle();
 
+  // Reading list of other authors' work. Editable at /admin/more.html.
+  const CLASSICS = {
+    essays: `Self-Reliance | Ralph Waldo Emerson | On trusting your own judgement. | https://www.gutenberg.org/ebooks/2944
+Civil Disobedience | Henry David Thoreau | On conscience and refusing the state. | https://www.gutenberg.org/ebooks/71
+The American Scholar | Ralph Waldo Emerson | A call to think independently. | https://www.gutenberg.org/ebooks/16643`,
+    stories: `The Gift of the Magi | O. Henry | A young couple and two costly presents. | https://www.gutenberg.org/ebooks/7256
+The Bet | Anton Chekhov | A wager that changes two lives. | https://www.gutenberg.org/ebooks/55283
+The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from Kabul. | https://www.gutenberg.org/ebooks/33525`
+  };
+  const style = document.createElement("style");
+  style.textContent = `
+    .classics{margin-top:40px}.classics>h3{font-size:1.4rem}.classics>p{color:var(--slate);margin-bottom:20px}
+    .classics h4{font:600 1.1rem 'Playfair Display',serif}
+    #stories#stories:has(.classics):not([hidden]){display:block}
+    #stories#stories:has(.classics):not([hidden])+.gold-divider{display:flex}
+    body:has(#stories .classics) a[href="#stories"][href]:not([hidden]){display:revert !important}
+    #stories:not(:has(.essayBtn)) :is(.featured-story,.story-grid),.featured-essay:not(:has(*)){display:none}`;
+  document.head.append(style);
+  const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+  function renderClassics(s = {}) {
+    [["classicEssays", "essays"], ["classicStories", "stories"]].forEach(([key, id]) => {
+      const container = document.querySelector(`#${id} .container`);
+      if (!container) return;
+      container.querySelector(".classics")?.remove();
+      const rows = (s[key] || CLASSICS[id]).split("\n").map(line => line.split("|").map(part => part.trim()))
+        .filter(row => row.length === 4 && row[3].startsWith("https://"));
+      if (!rows.length) return;
+      const block = make("div", "", "classics");
+      const grid = make("div", "", "essay-grid");
+      rows.forEach(([title, author, note, url]) => {
+        const card = make("div", "", "essay-card");
+        const link = Object.assign(make("a", "Read free", "btn secondary"), { href: url, target: "_blank", rel: "noopener noreferrer" });
+        card.append(make("h4", title), make("p", `${author}. ${note}`), link);
+        grid.append(card);
+      });
+      block.append(make("h3", "Classics worth reading"), make("p", "By other authors."), grid);
+      container.append(block);
+    });
+  }
+  renderClassics();
+
   const form = document.getElementById("subscribeForm");
   let signupMessage = "";
   form?.addEventListener("submit", event => {
@@ -77,6 +118,7 @@
       original(s);
       fixTitle();
       extras(s);
+      renderClassics(s);
     };
   });
 })();
