@@ -37,3 +37,13 @@ section{padding:120px 0;scroll-margin-top:72px;}
   .featured-grid img{width:min(70%,240px);margin:0 auto;}
   .btns .btn{min-height:44px;}
 }
+
+/* Don't show sections that have nothing in them. */
+#stories:not(:has(.essayBtn)),#stories:not(:has(.essayBtn)) + .gold-divider,
+#updates:not(:has(.update-item)),#updates:not(:has(.update-item)) + .gold-divider,
+body:not(:has(#stories .essayBtn)) .stat:has(#statStoriesCount){display:none;}
+body:not(:has(#stories .essayBtn)) a[href="#stories"],
+body:not(:has(.update-item)) a[href="#updates"]{display:none !important;}
+/* Email signup has no service behind it yet. Delete this line once it does. */
+.subscribe,.subscribe + .gold-divider{display:none;}
+body.dark .achievement strong,body.dark .nav-links a.active{color:#F5F0E8;}
