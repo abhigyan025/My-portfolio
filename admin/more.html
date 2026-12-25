@@ -9,7 +9,7 @@
 body{background:#0E0E10;color:#F4F1EA;font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:20px}
 a{color:#C9A35C}
 label{display:block;margin:12px 0;font-size:.9rem}
-input[type=text],input[type=password]{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;background:#1a1a1d;color:inherit;border:1px solid #444;border-radius:4px;font:inherit}
+textarea,input[type=text],input[type=password]{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;background:#1a1a1d;color:inherit;border:1px solid #444;border-radius:4px;font:inherit}
 button{padding:12px 18px;background:#C9A35C;color:#0E0E10;border:0;border-radius:4px;font:inherit}
 [hidden]{display:none}
 </style>
@@ -24,7 +24,9 @@ button{padding:12px 18px;background:#C9A35C;color:#0E0E10;border:0;border-radius
 <form id="settings" hidden>
   <p>Leave a text box empty to keep the default.</p>
   <div id="fields"></div>
+  <p>Reading lists: one per line as Title | Author | Note | https link. Type none to hide a list.</p>
   <button>Save</button>
+  <p><button type="button" id="addBook">Add my Teenager book</button></p>
 </form>
 <p id="status" role="status"></p>
 <script>
@@ -45,20 +47,31 @@ const HIDE = {
   hideStories: "Short Stories", hideEssays: "Essays", hideUpdates: "Updates",
   hideSubscribe: "Stay Updated", hideContact: "Contact"
 };
+const LISTS = {
+  classicEssays: `Self-Reliance | Ralph Waldo Emerson | On trusting your own judgement. | https://www.gutenberg.org/ebooks/2944
+Civil Disobedience | Henry David Thoreau | On conscience and refusing the state. | https://www.gutenberg.org/ebooks/71
+The American Scholar | Ralph Waldo Emerson | A call to think independently. | https://www.gutenberg.org/ebooks/16643`,
+  classicStories: `The Gift of the Magi | O. Henry | A young couple and two costly presents. | https://www.gutenberg.org/ebooks/7256
+The Bet | Anton Chekhov | A wager that changes two lives. | https://www.gutenberg.org/ebooks/55283
+The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from Kabul. | https://www.gutenberg.org/ebooks/33525`
+};
 const $ = id => document.getElementById(id);
 const say = message => { $("status").textContent = message; };
 let pass = "";
 
 function addField(key, label, type) {
   const wrap = document.createElement("label");
-  const input = document.createElement("input");
-  input.type = type;
+  const input = document.createElement(type === "textarea" ? "textarea" : "input");
+  if (type === "textarea") input.rows = 8;
+  else input.type = type;
   input.name = key;
   if (type === "checkbox") wrap.append(input, " Hide " + label);
   else wrap.append(label, input);
   $("fields").append(wrap);
 }
 Object.entries(TEXT).forEach(([k, l]) => addField(k, l, "text"));
+addField("classicEssays", "Classic essays", "textarea");
+addField("classicStories", "Classic short stories", "textarea");
 Object.entries(HIDE).forEach(([k, l]) => addField(k, l, "checkbox"));
 
 async function current() {
@@ -78,9 +91,9 @@ $("lock").addEventListener("submit", async event => {
     pass = $("pass").value;
     await post("/api/verify", { pass });
     const doc = await current();
-    for (const input of $("fields").querySelectorAll("input")) {
+    for (const input of $("fields").querySelectorAll("input, textarea")) {
       if (input.type === "checkbox") input.checked = doc[input.name] === "yes";
-      else input.value = doc[input.name] || "";
+      else input.value = doc[input.name] || LISTS[input.name] || "";
     }
     $("lock").hidden = true;
     $("settings").hidden = false;
@@ -94,11 +107,28 @@ $("settings").addEventListener("submit", async event => {
   try {
     // Re-read first so fields saved in the main panel are not overwritten.
     const doc = { ...(await current()), _id: "siteSettings", _type: "siteSettings" };
-    for (const input of $("fields").querySelectorAll("input")) {
+    for (const input of $("fields").querySelectorAll("input, textarea")) {
       doc[input.name] = input.type === "checkbox" ? (input.checked ? "yes" : "") : input.value.trim();
     }
     await post("/api/mutate", { action: "upsertSettings", doc, pass });
     say("Saved.");
+  } catch (error) { say(error.message); }
+});
+
+$("addBook").addEventListener("click", async () => {
+  say("Adding…");
+  try {
+    const query = encodeURIComponent('*[_type=="book"]{title}');
+    const response = await fetch(API + "?query=" + query, { cache: "no-store" });
+    if (!response.ok) throw new Error("Could not check your books.");
+    const books = (await response.json()).result || [];
+    if (books.some(book => /teenager/i.test(book.title || ""))) return say("It is already in your books. Check the Books tab; it may be hidden.");
+    await post("/api/mutate", { action: "upsertSettings", pass, doc: {
+      _id: "book-teenager-pov", _type: "book", title: "The World from an Indian Teenager's POV",
+      tagline: "", coverUrl: "/Teenager.jpg", buyLink: "", demoLink: "",
+      order: books.length + 1, comingSoon: false, featured: false, hidden: false
+    } });
+    say("Book added. Edit it in the main panel’s Books tab.");
   } catch (error) { say(error.message); }
 });
 </script>
