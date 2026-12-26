@@ -6,6 +6,35 @@
   document.head.append(polish);
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "premium.css" }));
 
+  // Sub-pages: vercel.json serves index.html for each path and CSS shows only that page's sections.
+  const PAGES = { about: "About", books: "Books", writing: "Writing", contact: "Contact" };
+  const slug = location.pathname.replace(/^\/|\/$/g, "");
+  const page = PAGES[slug] ? slug : "home";
+  document.body.dataset.page = page;
+  const ROUTES = {
+    home: "/", about: "/about", books: "/books", stories: "/writing#stories",
+    essays: "/writing#essays", updates: "/writing#updates", contact: "/contact"
+  };
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    const id = a.getAttribute("href").slice(1);
+    if (!ROUTES[id]) return;
+    a.href = ROUTES[id];
+    a.dataset.nav = id;
+    a.removeAttribute("data-section");
+    if (a.closest(".nav-links")) {
+      a.classList.add("nav-item");
+      if (id === "essays") a.textContent = "Writing";
+      if (ROUTES[id].split("#")[0] === (page === "home" ? "/" : `/${page}`)) a.classList.add("active");
+    }
+  });
+  const pageMeta = () => {
+    if (page === "home") return;
+    document.title = `${PAGES[page]} — Kumar Abhigyan`;
+    const canonical = document.querySelector("link[rel=canonical]");
+    if (canonical) canonical.href = `https://www.kumarabhigyan.ink/${page}`;
+  };
+  pageMeta();
+
   // Drop an unmatched quotation mark from the "currently working on" title.
   const fixTitle = () => {
     const title = document.querySelector(".teaser h3");
@@ -27,8 +56,6 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     .classics{margin-top:40px}.classics>h3{font-size:1.4rem}.classics>p{color:var(--slate);margin-bottom:20px}
     .classics h4{font:600 1.1rem 'Playfair Display',serif}
     #stories#stories:has(.classics):not([hidden]){display:block}
-    #stories#stories:has(.classics):not([hidden])+.gold-divider{display:flex}
-    body:has(#stories .classics) a[href="#stories"][href]:not([hidden]){display:revert !important}
     #stories:not(:has(.essayBtn)) :is(.featured-story,.story-grid),.featured-essay:not(:has(*)){display:none}`;
   document.head.append(style);
   const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
@@ -79,12 +106,20 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     hideReach: ".achievements", hideStories: "#stories", hideEssays: "#essays",
     hideUpdates: "#updates", hideSubscribe: ".subscribe", hideContact: "#contact"
   };
+  const navKeys = {
+    home: "navHome", about: "navAbout", books: "navBooks", stories: "navStories",
+    essays: "navEssays", updates: "navLatest", contact: "navContact"
+  };
 
   function extras(s) {
     signupMessage = s.signupMessage || "";
     const input = form?.querySelector("input[type='email']");
     if (input && s.emailPlaceholder) input.placeholder = s.emailPlaceholder;
     if (s.titleSuffix) document.title = `${s.siteName || "Kumar Abhigyan"} — ${s.titleSuffix}`;
+    pageMeta();
+    Object.entries(navKeys).forEach(([id, key]) => {
+      if (s[key]) document.querySelectorAll(`a[data-nav="${id}"]`).forEach(a => { a.textContent = s[key]; });
+    });
 
     const now = document.getElementById("nowText");
     if (now && s.readingLabel) now.childNodes[0].textContent = `${s.readingLabel} `;
@@ -94,9 +129,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
       const section = document.querySelector(selector);
       if (s[key] !== "yes" || !section) return;
       section.hidden = true;
-      const divider = section.previousElementSibling;
-      if (divider?.classList.contains("gold-divider")) divider.hidden = true;
-      if (section.id) document.querySelectorAll(`a[href="#${section.id}"]`).forEach(a => { a.hidden = true; });
+      if (section.id) document.querySelectorAll(`a[data-nav="${section.id}"]`).forEach(a => { a.hidden = true; });
     });
 
     const map = new Map(Object.entries(labels).filter(([, key]) => s[key]).map(([text, key]) => [text, s[key]]));
