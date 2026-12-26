@@ -1,4 +1,7 @@
 /* Editorial layer: paper, whitespace, hairlines. One layout on every screen. */
+html,body{background:#F5F0E8 !important;}
+html:has(body.dark),body.dark{background:#0E0E10 !important;}
+.menu{box-shadow:none !important;}
 .grain,.gold-divider{display:none !important;}
 .reveal{opacity:1 !important;transform:none !important;}
 .hero-eyebrow,.hero-name .word span,.hero-roles,.hero-sub{animation:none !important;opacity:1 !important;transform:none !important;}
