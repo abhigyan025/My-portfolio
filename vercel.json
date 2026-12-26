@@ -1,1 +1,4 @@
-{ "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 } }
+{
+  "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 },
+  "rewrites": [{ "source": "/(about|books|writing|contact)", "destination": "/index.html" }]
+}
