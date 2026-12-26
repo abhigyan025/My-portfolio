@@ -4,6 +4,7 @@
   polish.rel = "stylesheet";
   polish.href = "polish.css";
   document.head.append(polish);
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "premium.css" }));
 
   // Drop an unmatched quotation mark from the "currently working on" title.
   const fixTitle = () => {
@@ -120,5 +121,43 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
       extras(s);
       renderClassics(s);
     };
+  });
+})();
+
+/* Loading skeletons and reliable book covers. */
+(() => {
+  const local = src => /^\/?[\w-]+\.(jpe?g|png)$/i.test(src) ? "/" + src.replace(/^\//, "") : "";
+  document.getElementById("intro")?.remove();
+  [[".books-grid", 4, "sk-cover"], [".featured-grid", 2, "sk-cover"], ["#aboutTimeline", 3, "sk-line"], ["#updatesFeed", 2, "sk-line"]]
+    .forEach(([selector, count, kind]) => {
+      const box = document.querySelector(selector);
+      if (box) box.innerHTML = `<div class="sk ${kind}" aria-hidden="true"></div>`.repeat(count);
+    });
+  setTimeout(() => document.querySelectorAll(".sk").forEach(el => el.remove()), 12000);
+
+  // Serve resized copies of the large cover files (configured in vercel.json).
+  const resize = () => document.querySelectorAll("#books img, #featured img").forEach(img => {
+    if (img.dataset.src !== undefined) return;
+    img.dataset.src = img.getAttribute("src") || "";
+    const path = local(img.dataset.src);
+    if (path && !/^(localhost|127\.)/.test(location.hostname)) img.src = `/_vercel/image?url=${encodeURIComponent(path)}&w=640&q=75`;
+  });
+  // If a cover fails, try the original file, then show a title card.
+  const tried = new WeakMap();
+  document.addEventListener("error", event => {
+    const img = event.target;
+    if (img.tagName !== "IMG" || !img.closest("#books, #featured")) return;
+    const seen = tried.get(img) || new Set();
+    tried.set(img, seen.add(img.getAttribute("src")));
+    const next = [img.dataset.src, /teenager/i.test(img.alt) && "/Teenager.jpg"]
+      .find(src => src && !src.includes("placeholder") && !seen.has(src));
+    if (next) img.src = next;
+    else img.replaceWith(Object.assign(document.createElement("div"), { className: "cover-fallback", textContent: img.alt.replace(/ cover$/, "") }));
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const original = window.safeAssetURL;
+    if (typeof original === "function") window.safeAssetURL = value => original(local(String(value ?? "").trim()) || value);
+    new MutationObserver(resize).observe(document.body, { childList: true, subtree: true });
   });
 })();
