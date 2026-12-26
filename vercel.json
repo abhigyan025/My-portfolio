@@ -1,4 +1,4 @@
 {
   "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 },
-  "rewrites": [{ "source": "/(about|books|writing|contact)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/(about|books|stories|essays|updates|contact|writing)", "destination": "/index.html" }]
 }

@@ -6,26 +6,18 @@
   document.head.append(polish);
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "premium.css" }));
 
-  // Sub-pages: vercel.json serves index.html for each path and CSS shows only that page's sections.
-  const PAGES = { about: "About", books: "Books", writing: "Writing", contact: "Contact" };
+  // Home shows everything. Menu links open a sub-page: index.html filtered by CSS.
+  const PAGES = { about: "About", books: "Books", stories: "Stories", essays: "Essays", updates: "Latest", contact: "Contact" };
   const slug = location.pathname.replace(/^\/|\/$/g, "");
   const page = PAGES[slug] ? slug : "home";
   document.body.dataset.page = page;
-  const ROUTES = {
-    home: "/", about: "/about", books: "/books", stories: "/writing#stories",
-    essays: "/writing#essays", updates: "/writing#updates", contact: "/contact"
-  };
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
+  document.querySelectorAll('.nav-links a[href^="#"], #menu a[href^="#"]').forEach(a => {
     const id = a.getAttribute("href").slice(1);
-    if (!ROUTES[id]) return;
-    a.href = ROUTES[id];
+    if (id !== "home" && !PAGES[id]) return;
+    a.href = id === "home" ? "/" : `/${id}`;
     a.dataset.nav = id;
     a.removeAttribute("data-section");
-    if (a.closest(".nav-links")) {
-      a.classList.add("nav-item");
-      if (id === "essays") a.textContent = "Writing";
-      if (ROUTES[id].split("#")[0] === (page === "home" ? "/" : `/${page}`)) a.classList.add("active");
-    }
+    if (id === page) a.classList.add("active");
   });
   const pageMeta = () => {
     if (page === "home") return;
@@ -56,6 +48,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     .classics{margin-top:40px}.classics>h3{font-size:1.4rem}.classics>p{color:var(--slate);margin-bottom:20px}
     .classics h4{font:600 1.1rem 'Playfair Display',serif}
     #stories#stories:has(.classics):not([hidden]){display:block}
+    #stories#stories:has(.classics):not([hidden])+.gold-divider{display:flex}
     #stories:not(:has(.essayBtn)) :is(.featured-story,.story-grid),.featured-essay:not(:has(*)){display:none}`;
   document.head.append(style);
   const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
@@ -129,6 +122,8 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
       const section = document.querySelector(selector);
       if (s[key] !== "yes" || !section) return;
       section.hidden = true;
+      const divider = section.previousElementSibling;
+      if (divider?.classList.contains("gold-divider")) divider.hidden = true;
       if (section.id) document.querySelectorAll(`a[data-nav="${section.id}"]`).forEach(a => { a.hidden = true; });
     });
 
@@ -160,7 +155,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
 /* Loading skeletons and reliable book covers. */
 (() => {
   const local = src => /^\/?[\w-]+\.(jpe?g|png)$/i.test(src) ? "/" + src.replace(/^\//, "") : "";
-  document.getElementById("intro")?.remove();
+  if (document.body.dataset.page !== "home") document.getElementById("intro")?.remove();
   [[".books-grid", 4, "sk-cover"], [".featured-grid", 2, "sk-cover"], ["#aboutTimeline", 3, "sk-line"], ["#updatesFeed", 2, "sk-line"]]
     .forEach(([selector, count, kind]) => {
       const box = document.querySelector(selector);
