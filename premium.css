@@ -1,63 +1,29 @@
-/* Editorial layer: paper, whitespace, hairlines. One layout on every screen. */
-html,body{background:#F5F0E8 !important;}
-html:has(body.dark),body.dark{background:#0E0E10 !important;}
-.menu{box-shadow:none !important;}
-.grain,.gold-divider{display:none !important;}
-.reveal{opacity:1 !important;transform:none !important;}
-.hero-eyebrow,.hero-name .word span,.hero-roles,.hero-sub{animation:none !important;opacity:1 !important;transform:none !important;}
-.hero-gold-line{display:none;}
+/* Small refinements on top of the original design. */
+html{background:#F5F0E8;}
+html:has(body.dark){background:#0E0E10;}
+.menu:not(.open){box-shadow:none;}
+.reveal{opacity:1;transform:none;}
 
-/* one page per topic */
-body[data-page=home] main>:is(#about,#books,.achievements,#stories,#essays,#updates,.subscribe,#contact),
-body[data-page=about] main>section:not(#about,.achievements),
+/* sub-pages (Home shows everything) */
+body[data-page=about] main>section:not(#about),
 body[data-page=books] main>section:not(#books),
-body[data-page=writing] main>section:not(#stories,#essays,#updates),
-body[data-page=contact] main>section:not(#contact,.subscribe){display:none !important;}
-body:not([data-page=home]) main{padding-top:64px;min-height:75vh;}
-
-main>section{padding:72px 0;border:0;background:none;}
-.container{max-width:920px;}
-.section-title{text-align:center;font-size:clamp(2.1rem,7vw,3rem);margin-bottom:48px;}
-
-/* hero */
-.hero{text-align:center;padding:176px 0 72px;min-height:0;}
-.hero-name{font-size:clamp(2.9rem,13vw,5.5rem);line-height:1.08;margin:20px 0;}
-.hero-sub{max-width:30ch;margin:28px auto 0;font-size:1.1rem;}
-.stats{padding:40px 0 !important;}
-.quote p{color:var(--ink);font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.45;}
-body.dark .quote p{color:#F5F0E8;}
-
-/* about: reads like a book page */
-#about .container{max-width:680px;}
-.about-opener,.about-more p{color:inherit;font-weight:300;font-size:1.08rem;line-height:2;margin:0 0 1.6em !important;max-width:none;}
-.about-opener:first-of-type::first-letter{float:left;font:600 3.7rem/1 'Playfair Display',serif;padding:4px 10px 0 0;color:var(--gold);}
-.about-pull-quote{border:0;border-block:1px solid var(--line);padding:36px 8px;margin:56px 0;text-align:center;color:inherit;font-size:1.35rem;line-height:1.6;}
-.timeline-intro{text-align:center;text-transform:none;letter-spacing:0;font-size:.95rem;}
-.about-timeline{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
-.timeline-answer{text-align:center;}
-.about-more{display:block !important;max-height:none !important;opacity:1 !important;overflow:visible !important;}
-#aboutBtn{display:none;}
-
-/* books and writing */
-.book-index{display:none;}
-.books-grid{gap:56px 32px;}
-.book,.book h3{text-align:center;}
-.book img,.featured-grid img{border-radius:3px 6px 6px 3px;box-shadow:0 18px 36px -16px rgba(40,28,10,.45);}
-.essay-grid{display:block;}
-.essay-card,body.dark .essay-card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:32px 0;text-align:center;}
-.classics{text-align:center;margin-top:24px;}
-
-/* glass buttons only */
-.btn{border-radius:999px;min-height:46px;padding:11px 28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(181,134,42,.3);background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 18px -8px rgba(40,28,10,.22);}
-body.dark .btn{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
-.btn.primary{background:#14110a;border-color:#14110a;color:#F5F0E8;}
-body.dark .btn.primary{background:#F5F0E8;color:#14110a;}
-
-/* header */
-header{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
-.nav-links a.active::after{width:100%;}
-a[data-nav=stories].nav-item{display:none !important;}
+body[data-page=stories] main>section:not(#stories),
+body[data-page=essays] main>section:not(#essays),
+body[data-page=updates] main>section:not(#updates),
+body[data-page=contact] main>section:not(#contact,.subscribe),
+body:not([data-page=home]) main>.gold-divider{display:none !important;}
+body:not([data-page=home]) main{padding-top:56px;min-height:80vh;}
+body:not([data-page=home]) .about-more{max-height:none;opacity:1;overflow:visible;}
+body:not([data-page=home]) #aboutBtn{display:none;}
 body:not(:has(.update-item)) a[data-nav=updates]{display:none !important;}
+
+/* about: easier to read */
+.about-opener,.about-more p{color:var(--ink);opacity:.82;line-height:1.95;margin-bottom:1.4em;}
+body.dark .about-opener,body.dark .about-more p{color:#F5F0E8;}
+
+/* glass buttons */
+.btn{border-radius:999px;border:1px solid rgba(181,134,42,.3);background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 18px -8px rgba(40,28,10,.22);}
+body.dark .btn{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
 
 /* loading and missing covers */
 .sk{border-radius:6px;background:linear-gradient(100deg,rgba(128,118,100,.1) 30%,rgba(128,118,100,.22) 50%,rgba(128,118,100,.1) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite;}
@@ -67,17 +33,9 @@ body:not(:has(.update-item)) a[data-nav=updates]{display:none !important;}
 @keyframes shimmer{to{background-position:-300% 0;}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none;}}
 
-@media(max-width:760px){
-  .container{padding:0 28px;}
-  main>section{padding:64px 0;}
-  .nav{flex-wrap:wrap;justify-content:center;position:relative;padding:18px 24px 14px;}
-  .menu-btn{position:absolute;right:20px;top:20px;}
-  .nav-links{display:flex;order:3;width:100%;justify-content:space-between;gap:8px;padding-top:14px;}
-  .nav-links a{font-size:.8rem;}
-  .hero{padding:184px 0 56px;}
-  body:not([data-page=home]) main{padding-top:96px;}
-  .books-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 22px;}
-  .featured-grid{grid-template-columns:44% 1fr;gap:22px;align-items:center;}
+/* phone: same side-by-side composition as desktop */
+@media(max-width:520px){
+  .featured-grid{grid-template-columns:40% 1fr;gap:20px;align-items:center;}
   .featured-grid img{width:100%;margin:0;}
   .featured-grid .btns{flex-direction:column;}
 }
