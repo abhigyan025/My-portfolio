@@ -52,6 +52,13 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     #stories:not(:has(.essayBtn)) :is(.featured-story,.story-grid),.featured-essay:not(:has(*)){display:none}`;
   document.head.append(style);
   const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+  // Home shows a preview of essays and stories with a link to the full page.
+  if (page === "home") ["essays", "stories"].forEach(id => {
+    const link = Object.assign(make("a", "View more", "btn secondary"), { href: `/${id}` });
+    const wrap = make("div", "", "view-more");
+    wrap.append(link);
+    document.querySelector(`#${id} .container`)?.append(wrap);
+  });
   function renderClassics(s = {}) {
     [["classicEssays", "essays"], ["classicStories", "stories"]].forEach(([key, id]) => {
       const container = document.querySelector(`#${id} .container`);
@@ -69,7 +76,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
         grid.append(card);
       });
       block.append(make("h3", "Classics worth reading"), make("p", "By other authors."), grid);
-      container.append(block);
+      container.insertBefore(block, container.querySelector(".view-more"));
     });
   }
   renderClassics();
