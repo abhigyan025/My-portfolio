@@ -21,9 +21,40 @@ body:not(:has(.update-item)) a[data-nav=updates]{display:none !important;}
 .about-opener,.about-more p{color:var(--ink);opacity:.82;line-height:1.95;margin-bottom:1.4em;}
 body.dark .about-opener,body.dark .about-more p{color:#F5F0E8;}
 
-/* glass buttons */
-.btn{border-radius:999px;border:1px solid rgba(181,134,42,.3);background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 18px -8px rgba(40,28,10,.22);}
-body.dark .btn{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+/* glass buttons and pills */
+.btn,.timeline-tile{position:relative;isolation:isolate;overflow:hidden;border-radius:999px;border:1px solid rgba(255,255,255,.95);color:var(--ink);background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,rgba(214,171,85,.32));-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:0 0 0 1px rgba(140,104,35,.24),inset 0 1px 1px #fff,inset 0 -8px 14px rgba(181,134,42,.16),0 12px 22px -10px rgba(70,48,10,.45);}
+.btn::before,.timeline-tile::before{content:"";position:absolute;inset:1px 10% 55%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));filter:blur(2px);z-index:-1;pointer-events:none;}
+.btn.primary,.timeline-stop.active .timeline-tile{color:#1c1506;background:linear-gradient(135deg,rgba(255,237,194,.96),rgba(218,176,90,.78) 50%,rgba(181,134,42,.92));}
+body.dark .btn,body.dark .timeline-tile{color:#F5F0E8;border-color:rgba(255,255,255,.28);background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 45%,rgba(214,171,85,.3));box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 12px 22px -10px #000;}
+body.dark .btn::before,body.dark .timeline-tile::before{opacity:.18;}
+body.dark .btn.primary,body.dark .timeline-stop.active .timeline-tile{color:#1c1506;background:linear-gradient(135deg,#ffe9b8,#c9a24e);}
+.btn:active,.timeline-tile:active{transform:scale(.97);}
+
+/* about pills: 3 or 4 in a line, no dotted connectors */
+.about-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;}
+.timeline-stop{display:flex;}
+.timeline-stop::after{display:none;}
+.timeline-stop .timeline-tile{width:100%;max-width:none;min-height:46px;padding:8px 6px;font-size:.76rem;line-height:1.3;}
+@media(min-width:640px){.about-timeline{grid-template-columns:repeat(4,minmax(0,1fr));}}
+
+/* home preview: featured on top, three in a row, then View more */
+.view-more{display:flex;justify-content:center;margin-top:28px;}
+body[data-page=home] .show-more-wrap{display:none;}
+body[data-page=home] :is(#essays,#stories) .essay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+body[data-page=home] .essay-grid .essay-card{display:flex;flex-direction:column;gap:8px;padding:12px 9px;margin:0;min-width:0;}
+body[data-page=home] .essay-grid .essay-card :is(h3,h4){font-size:.88rem;line-height:1.3;margin:0;overflow-wrap:anywhere;}
+body[data-page=home] .essay-grid .essay-card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.72rem;line-height:1.5;margin:0;}
+body[data-page=home] .essay-grid .essay-card .read-time{font-size:.6rem;}
+body[data-page=home] .essay-grid .essay-card .btn{width:100%;min-height:36px;padding:6px 4px;margin-top:auto;font-size:.7rem;}
+body[data-page=home] .essay-grid .essay-card:nth-child(n+4){display:none;}
+body[data-page=home] :is(#essays,#stories):has(.essayBtn) .classics{display:none;}
+body[data-page=home] :is(#essays,#stories):not(:has(.essayBtn)) .container>.essay-grid{display:none;}
+@media(min-width:700px){
+  body[data-page=home] :is(#essays,#stories) .essay-grid{gap:22px;}
+  body[data-page=home] .essay-grid .essay-card{padding:20px;}
+  body[data-page=home] .essay-grid .essay-card :is(h3,h4){font-size:1.1rem;}
+  body[data-page=home] .essay-grid .essay-card p{font-size:.9rem;}
+}
 
 /* loading and missing covers */
 .sk{border-radius:6px;background:linear-gradient(100deg,rgba(128,118,100,.1) 30%,rgba(128,118,100,.22) 50%,rgba(128,118,100,.1) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite;}
