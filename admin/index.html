@@ -25,6 +25,7 @@ button:active{transform:scale(.96)}
 button.main{width:100%;margin-top:18px;background:rgba(199,150,52,.45)}
 button.danger{color:#a1361c}
 .item{padding:14px 16px}.item.off{opacity:.55}.item b{display:block}.item small{color:#665e56;overflow-wrap:anywhere}
+a.view{float:right;margin-top:8px;padding:8px 16px;border-radius:999px;color:inherit;text-decoration:none;font-weight:500;box-shadow:inset 1.5px 1.5px 1px -.5px #fff,0 0 0 .5px rgba(70,55,30,.25),0 8px 20px -8px rgba(70,55,30,.35)}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;display:flex;justify-content:space-between;padding:6px;border-radius:999px;background:rgba(255,253,249,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 1px #e5dccb,0 10px 30px -10px rgba(70,55,30,.35)}
 nav button{box-shadow:none;background:none;padding:0 12px}nav button.on{background:rgba(199,150,52,.32)}
@@ -47,7 +48,7 @@ const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
 const ORDER = ["order", "Position (1 shows first)", "number", "1"], FEATURE = ["featured", "Feature it", "checkbox"];
 const WRITING = [["title", "Title", "text", "Name of the piece"], ["excerpt", "Short excerpt", "text", "One line shown on the card"], ["body", "Full text (one paragraph per line)", "textarea", "Write or paste the whole piece here"], ORDER, FEATURE];
 const TYPES = {
-  book: ["Books", [["title", "Title", "text", "Name of the book"], ["tagline", "Short description", "text", "One or two lines about it"], ["coverUrl", "Cover (web link or /file.jpg)", "text", "/Teenager.jpg"], ["buyLink", "Buy link", "text", "https://…"], ["demoLink", "Preview link", "text", "https://…"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
+  book: ["Books", [["title", "Title", "text", "Name of the book"], ["tagline", "Short description", "text", "One or two lines about it"], ["coverUrl", "Cover link", "cover", "/Teenager.jpg"], ["buyLink", "Buy link", "text", "https://…"], ["demoLink", "Preview link", "text", "https://…"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
   essay: ["Essays", WRITING],
   shortStory: ["Short stories", WRITING],
   update: ["Updates", [["date", "Date", "date"], ["text", "Update", "text", "e.g. Started a new chapter"]]],
@@ -106,6 +107,10 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nice = k => { const w = k.replace(/([A-Z])/g, " $1").toLowerCase(); return w[0].toUpperCase() + w.slice(1); };
 let pass = "", settings = {}, items = {}, timer;
+const dirty = new Set(); // forms with changes that are not saved yet
+const unsaved = () => [...dirty].some(form => form.isConnected);
+const wouldLose = (type, keep) => [...dirty].some(form => form !== keep && $("list-" + type).contains(form));
+addEventListener("beforeunload", event => { if (unsaved()) { event.preventDefault(); event.returnValue = ""; } });
 
 function say(message) {
   clearTimeout(timer);
@@ -115,6 +120,7 @@ function say(message) {
 async function post(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, pass }) });
   if (!r.ok) throw new Error(r.status === 401 ? "Incorrect passphrase." : `Request failed (${r.status}).`);
+  return r.json();
 }
 async function read(query) {
   const r = await fetch(`${API}?query=${encodeURIComponent(query)}`, { cache: "no-store" });
@@ -125,6 +131,7 @@ async function read(query) {
 function field([key, label, type = "text", example = ""], value, hint = example) {
   if (type === "checkbox") return `<label class="check"><input type="checkbox" name="${key}" ${value && value !== "" ? "checked" : ""}>${esc(label)}</label>`;
   if (type === "textarea") return `<label>${esc(label)}<textarea name="${key}" placeholder="${esc(hint)}">${esc(value)}</textarea></label>`;
+  if (type === "cover") return `<label>${esc(label)}<input type="text" name="${key}" value="${esc(value)}" placeholder="Paste a link, or upload below"></label><label>Or upload a photo<input type="file" accept="image/*" data-upload="${key}"></label>`;
   return `<label>${esc(label)}<input type="${type}" name="${key}" value="${esc(value)}" placeholder="${esc(hint)}"></label>`;
 }
 function values(form, fields) {
@@ -152,6 +159,29 @@ async function load(type) {
   $("list-" + type).innerHTML = listHtml(type);
 }
 
+// Shrink the photo on the phone, then send it to the content store.
+async function upload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  say("Uploading…");
+  const button = input.form.querySelector("button.main");
+  button.disabled = true;
+  try {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(picture.width, picture.height));
+    const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
+    const paint = canvas.getContext("2d");
+    paint.fillStyle = "#fff";
+    paint.fillRect(0, 0, canvas.width, canvas.height);
+    paint.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const { url } = await post("/api/upload", { image: canvas.toDataURL("image/jpeg", .85).split(",")[1] });
+    input.form.elements.namedItem(input.dataset.upload).value = url;
+    dirty.add(input.form);
+    say("Uploaded. Now save to keep it.");
+  } catch (error) { say("Upload failed: " + error.message); }
+  button.disabled = false;
+}
+
 function show(tab) {
   document.querySelectorAll("[data-tab]").forEach(el => {
     if (el.tagName === "BUTTON") el.classList.toggle("on", el.dataset.tab === tab);
@@ -160,7 +190,7 @@ function show(tab) {
   scrollTo(0, 0);
 }
 function build() {
-  $("panel").innerHTML = Object.entries(TABS).map(([tab, [types, groups]]) => `<section data-tab="${tab}"><h1>${tab}</h1>
+  $("panel").innerHTML = `<a class="view" href="/" target="_blank" rel="noopener">View site ↗</a>` + Object.entries(TABS).map(([tab, [types, groups]]) => `<section data-tab="${tab}"><h1>${tab}</h1>
     ${types.map(t => `<h2>${TYPES[t][0]}</h2><p class="note">${t === "aboutTile" ? "Each question is a pill in About. Tapping it shows the answer." : "Tap “Add new”, fill the boxes, then Publish."}</p><details><summary>+ Add new</summary><form data-type="${t}">${TYPES[t][1].map(f => field(f, "")).join("")}<button class="main">Publish</button></form></details><div id="list-${t}">Loading…</div>`).join("")}
     <h2>Text and settings</h2>${Object.entries(groups).map(([name, keys]) => `<details><summary>${name}</summary><form data-keys="${keys}"><p class="note">${NOTES[name] || "Grey text is the default. Leave a box empty to keep it."}</p>${keys.split(" ").map(settingField).join("")}<button class="main">Save</button></form></details>`).join("")}</section>`).join("");
   $("tabs").innerHTML = Object.keys(TABS).map(t => `<button type="button" data-tab="${t}">${t}</button>`).join("");
@@ -184,9 +214,13 @@ $("lock").addEventListener("submit", async event => {
 
 $("tabs").addEventListener("click", e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
 
+$("panel").addEventListener("input", e => { if (e.target.type !== "file") dirty.add(e.target.form); });
+$("panel").addEventListener("change", e => { if (e.target.dataset.upload) upload(e.target); });
+
 $("panel").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.target, button = form.querySelector("button.main");
+  if (form.dataset.type && wouldLose(form.dataset.type, form) && !confirm("Other unsaved edits in this list will be lost. Continue?")) return;
   button.disabled = true;
   say("Saving…");
   try {
@@ -199,15 +233,17 @@ $("panel").addEventListener("submit", async event => {
       }
       await post("/api/mutate", { action: "upsertSettings", doc });
       settings = doc;
+      dirty.delete(form);
     } else {
       const { type, id } = form.dataset, data = values(form, TYPES[type][1]);
-      if (id) await post("/api/mutate", { action: "patch", id, fields: data });
+      if (id) { await post("/api/mutate", { action: "patch", id, fields: data }); }
       else {
         if (!Object.values(data)[0]) throw new Error("Fill in the first box.");
         await post("/api/publish", { doc: { ...data, _type: type, hidden: false } });
         form.reset();
         form.closest("details").open = false;
       }
+      dirty.delete(form);
       await load(type);
     }
     say("Saved.");
@@ -221,6 +257,7 @@ $("panel").addEventListener("click", async event => {
   const card = event.target.closest(".item"), id = card.dataset.id, type = card.querySelector("form").dataset.type;
   if (act === "edit") { const form = card.querySelector("form"); form.hidden = !form.hidden; return; }
   if (act === "delete" && !confirm("Delete this permanently?")) return;
+  if (wouldLose(type) && !confirm("Unsaved edits in this list will be lost. Continue?")) return;
   try {
     if (act === "delete") await post("/api/mutate", { action: "delete", id });
     else await post("/api/mutate", { action: "patch", id, fields: { hidden: !card.classList.contains("off") } });
