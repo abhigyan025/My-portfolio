@@ -14,6 +14,8 @@ h1{font-size:1.7rem;margin:6px 0 18px}h2{font-size:1.05rem;margin:28px 0 10px}
 details,.item{background:#fffdf9;border:1px solid #e5dccb;border-radius:16px;margin-bottom:12px;padding:0 16px}
 summary{cursor:pointer;padding:16px 0;font-size:1.05rem}
 form{padding-bottom:16px}
+.note{margin:4px 0 10px;color:#8a8175;font-size:.85rem}
+input::placeholder,textarea::placeholder{color:#a39a8c}
 label{display:block;margin:14px 0 0;color:#665e56;font-size:.85rem;font-weight:500}
 input,textarea{width:100%;margin-top:6px;padding:12px;border:1px solid #d9cfbc;border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:16px}
 textarea{min-height:110px;resize:vertical}
@@ -42,14 +44,14 @@ nav button{box-shadow:none;background:none;padding:0 12px}nav button.on{backgrou
 <script>
 "use strict";
 const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
-const ORDER = ["order", "Position (1 shows first)", "number"], FEATURE = ["featured", "Feature it", "checkbox"];
-const WRITING = [["title", "Title"], ["excerpt", "Short excerpt"], ["body", "Full text (one paragraph per line)", "textarea"], ORDER, FEATURE];
+const ORDER = ["order", "Position (1 shows first)", "number", "1"], FEATURE = ["featured", "Feature it", "checkbox"];
+const WRITING = [["title", "Title", "text", "Name of the piece"], ["excerpt", "Short excerpt", "text", "One line shown on the card"], ["body", "Full text (one paragraph per line)", "textarea", "Write or paste the whole piece here"], ORDER, FEATURE];
 const TYPES = {
-  book: ["Books", [["title", "Title"], ["tagline", "Short description"], ["coverUrl", "Cover (web link or /file.jpg)"], ["buyLink", "Buy link"], ["demoLink", "Preview link"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
+  book: ["Books", [["title", "Title", "text", "Name of the book"], ["tagline", "Short description", "text", "One or two lines about it"], ["coverUrl", "Cover (web link or /file.jpg)", "text", "/Teenager.jpg"], ["buyLink", "Buy link", "text", "https://…"], ["demoLink", "Preview link", "text", "https://…"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
   essay: ["Essays", WRITING],
   shortStory: ["Short stories", WRITING],
-  update: ["Updates", [["date", "Date", "date"], ["text", "Update"]]],
-  aboutTile: ["About questions (the pills)", [["question", "Question"], ["teaser", "Teaser (optional)"], ["full", "Answer", "textarea"], ORDER]]
+  update: ["Updates", [["date", "Date", "date"], ["text", "Update", "text", "e.g. Started a new chapter"]]],
+  aboutTile: ["About questions (the pills)", [["question", "Question", "text", "e.g. Why do you write?"], ["teaser", "Teaser (optional)", "text", "A short hint"], ["full", "Answer", "textarea", "Your full answer"], ORDER]]
 };
 // tab: [content types, {group name: setting keys}]
 const TABS = {
@@ -73,18 +75,37 @@ const TABS = {
   }]
 };
 const LONG = /^(siteDescription|heroSubtitle|heroQuote|aboutIntro|aboutQuote|aboutLong|subscribeDescription|contactDescription|classic)/;
-// where to read the text the site shows by default
-const SHOWN = {
-  siteName: ".logo", introTagline: ".intro-tagline", heroEyebrow: ".hero-eyebrow", heroRoles: ".hero-roles", heroSubtitle: ".hero-sub", heroQuote: ".quote p",
-  nowLabel: ".now-label", currentlyWorkingProject: ".teaser h3", followers: "#statFollowers", salesLastMonth: "#statSales", aboutHeading: "#about .section-title",
-  aboutIntroOne: ".about-opener", timelineIntro: ".timeline-intro", booksHeading: "#books .section-title", essaysHeading: "#essays .section-title",
-  storiesHeading: "#stories .section-title", contactHeading: "#contact .section-title", footerName: ".footer-name", footerTagline: ".footer-tagline", footerQuote: "#easter"
+// grey examples: the text the site shows when a box is left empty
+const HINTS = {
+  siteName: "Kumar Abhigyan", introTagline: "Clarity takes time.", heroEyebrow: "Writer · Jharkhand, India", heroRoles: "Author • Debater • Philosopher",
+  heroSubtitle: "Understanding systems, patterns, and what lies beneath the surface.", writingSince: "2024", heroQuote: "Not yet corpses.\nStill we rot.",
+  siteDescription: "Kumar Abhigyan — writer, debater, and systems thinker. Books, short stories, and essays…",
+  nowLabel: "Right now", readingLabel: "Reading:", currentlyReading: "The Brothers Karamazov", writingLabel: "Writing:", currentlyWriting: "I Can, For I Am",
+  currentlyWorkingLabel: "Currently working on", currentlyWorkingProject: "Juror Number 52",
+  statBooksLabel: "Books", statEssaysLabel: "Essays", statStoriesLabel: "Short Stories", reachLabel: "Reach", followers: "9,000+", followersLabel: "Instagram Followers",
+  salesLastMonth: "500+", salesLabel: "Sales Last Month",
+  booksHeading: "Books", latestReleaseLabel: "Latest Release", buyLabel: "Buy", buyEbookLabel: "Buy Ebook", readDemoLabel: "Read Demo", comingSoonLabel: "Coming Soon",
+  essaysHeading: "Essays", storiesHeading: "Short Stories", updatesHeading: "Latest Updates", showMoreLabel: "Show More",
+  classicEssays: "Self-Reliance | Ralph Waldo Emerson | On trusting your own judgement. | https://…",
+  classicStories: "The Bet | Anton Chekhov | A wager that changes two lives. | https://…",
+  aboutHeading: "Kumar Abhigyan", aboutIntroOne: "Kumar Abhigyan grew up in a part of Jharkhand…", aboutIntroTwo: "He spent more time with trees than with books…",
+  aboutQuoteOne: "He wasn't trying to become a writer…", timelineIntro: "Dig in — tap whatever you're curious about.", aboutQuoteTwo: "Somewhere in Jharkhand, a boy who…",
+  aboutLongText: "India, for Kumar Abhigyan, is not an abstraction…", readMoreLabel: "Read More", readLessLabel: "Read Less",
+  navHome: "Home", navAbout: "About", navBooks: "Books", navStories: "Stories", navEssays: "Essays", navLatest: "Latest", navContact: "Contact",
+  contactHeading: "Contact", contactDescription: "For readers, publishers, collaborators, or anyone who wants to talk about ideas.", contactEmail: "abhigyan025@gmail.com",
+  instagramUrl: "https://www.instagram.com/kumar.abhigyan_", instagramLabel: "@kumar.abhigyan_",
+  linkedinUrl: "https://www.linkedin.com/in/kumar-abhigyan-6891083b4", linkedinLabel: "Kumar Abhigyan",
+  subscribeHeading: "Stay Updated", subscribeDescription: "Get notified when a new book, story, or essay goes live. No spam, just writing.", subscribeButtonLabel: "Notify Me",
+  emailPlaceholder: "your@email.com", signupMessage: "Email signup isn’t active yet, so your address was not saved.",
+  footerName: "Kumar Abhigyan", footerTagline: "Clarity over noise.", footerEmailLabel: "Email", footerInstagramLabel: "Instagram", footerLinkedinLabel: "LinkedIn",
+  footerBackToTopLabel: "Back to top ↑", copyrightText: "© 2026 Kumar Abhigyan. All rights reserved.", footerQuote: "We suffer more in imagination than reality", titleSuffix: "Writer"
 };
+const NOTES = { "Hide sections": "Tick a box to hide that part of the site.", "Classics reading lists": "One per line: Title | Author | Note | https link. Type none to hide a list." };
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nice = k => { const w = k.replace(/([A-Z])/g, " $1").toLowerCase(); return w[0].toUpperCase() + w.slice(1); };
-let pass = "", settings = {}, items = {}, shown = {}, timer;
+let pass = "", settings = {}, items = {}, timer;
 
 function say(message) {
   clearTimeout(timer);
@@ -101,7 +122,7 @@ async function read(query) {
   return (await r.json()).result;
 }
 
-function field([key, label, type = "text"], value, hint = "") {
+function field([key, label, type = "text", example = ""], value, hint = example) {
   if (type === "checkbox") return `<label class="check"><input type="checkbox" name="${key}" ${value && value !== "" ? "checked" : ""}>${esc(label)}</label>`;
   if (type === "textarea") return `<label>${esc(label)}<textarea name="${key}" placeholder="${esc(hint)}">${esc(value)}</textarea></label>`;
   return `<label>${esc(label)}<input type="${type}" name="${key}" value="${esc(value)}" placeholder="${esc(hint)}"></label>`;
@@ -116,8 +137,7 @@ function values(form, fields) {
 }
 const settingField = key => {
   if (key.startsWith("hide")) return field([key, "Hide " + nice(key.slice(4)).toLowerCase(), "checkbox"], settings[key]);
-  const help = key.startsWith("classic") ? "One per line: Title | Author | Note | https link. Empty keeps the starter list; type none to hide it." : shown[key] || "";
-  return field([key, nice(key), LONG.test(key) ? "textarea" : "text"], settings[key], help);
+  return field([key, nice(key), LONG.test(key) ? "textarea" : "text"], settings[key], HINTS[key] || "");
 };
 
 function listHtml(type) {
@@ -141,8 +161,8 @@ function show(tab) {
 }
 function build() {
   $("panel").innerHTML = Object.entries(TABS).map(([tab, [types, groups]]) => `<section data-tab="${tab}"><h1>${tab}</h1>
-    ${types.map(t => `<h2>${TYPES[t][0]}</h2><details><summary>+ Add new</summary><form data-type="${t}">${TYPES[t][1].map(f => field(f, "")).join("")}<button class="main">Publish</button></form></details><div id="list-${t}">Loading…</div>`).join("")}
-    <h2>Text and settings</h2>${Object.entries(groups).map(([name, keys]) => `<details><summary>${name}</summary><form data-keys="${keys}">${keys.split(" ").map(settingField).join("")}<button class="main">Save</button></form></details>`).join("")}</section>`).join("");
+    ${types.map(t => `<h2>${TYPES[t][0]}</h2><p class="note">${t === "aboutTile" ? "Each question is a pill in About. Tapping it shows the answer." : "Tap “Add new”, fill the boxes, then Publish."}</p><details><summary>+ Add new</summary><form data-type="${t}">${TYPES[t][1].map(f => field(f, "")).join("")}<button class="main">Publish</button></form></details><div id="list-${t}">Loading…</div>`).join("")}
+    <h2>Text and settings</h2>${Object.entries(groups).map(([name, keys]) => `<details><summary>${name}</summary><form data-keys="${keys}"><p class="note">${NOTES[name] || "Grey text is the default. Leave a box empty to keep it."}</p>${keys.split(" ").map(settingField).join("")}<button class="main">Save</button></form></details>`).join("")}</section>`).join("");
   $("tabs").innerHTML = Object.keys(TABS).map(t => `<button type="button" data-tab="${t}">${t}</button>`).join("");
   $("panel").hidden = $("tabs").hidden = false;
   show("Home");
@@ -155,10 +175,6 @@ $("lock").addEventListener("submit", async event => {
     pass = $("pass").value;
     await post("/api/verify", {});
     settings = (await read('*[_id=="siteSettings"][0]')) || {};
-    try {
-      const page = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
-      for (const [key, selector] of Object.entries(SHOWN)) shown[key] = page.querySelector(selector)?.textContent.trim().replace(/\s+/g, " ") || "";
-    } catch { /* hints are optional */ }
     $("lock").hidden = true;
     build();
     say("");
