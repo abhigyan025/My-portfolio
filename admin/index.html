@@ -2,721 +2,216 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin — Kumar Abhigyan</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0E0E10;--paper:#F4F1EA;--gold:#C9A35C;--slate:#9a9080;--line:rgba(244,241,234,.14)}
 *{box-sizing:border-box}
-body{background:var(--ink);color:var(--paper);font-family:Inter,sans-serif;margin:0;padding:24px;max-width:760px;margin-inline:auto}
-h1,h2{font-family:"Playfair Display",serif;font-weight:600}
-h1{font-size:1.6rem}
-h2{font-size:1.12rem;margin:0 0 5px}
-p{line-height:1.6}
-.tabs{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}
-.tab{padding:9px 13px;border:1px solid var(--line);border-radius:3px;cursor:pointer;background:none;color:var(--paper);font-size:.85rem}
-.tab.active{border-color:var(--gold);color:var(--gold)}
-.panel-section{display:none;flex-direction:column;gap:14px}
-.panel-section.active{display:flex}
-form{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
-label{font-size:.84rem;color:var(--slate)}
-input,textarea{background:#1a1a1d;border:1px solid var(--line);color:var(--paper);padding:11px;border-radius:3px;font:inherit;font-size:.92rem;width:100%}
+body{margin:0 auto;max-width:640px;padding:22px 18px 120px;background:#F5F0E8;color:#14110a;font:15px/1.55 Inter,system-ui,sans-serif}
+h1,h2,summary{font-family:'Playfair Display',serif;font-weight:600}
+h1{font-size:1.7rem;margin:6px 0 18px}h2{font-size:1.05rem;margin:28px 0 10px}
+details,.item{background:#fffdf9;border:1px solid #e5dccb;border-radius:16px;margin-bottom:12px;padding:0 16px}
+summary{cursor:pointer;padding:16px 0;font-size:1.05rem}
+form{padding-bottom:16px}
+label{display:block;margin:14px 0 0;color:#665e56;font-size:.85rem;font-weight:500}
+input,textarea{width:100%;margin-top:6px;padding:12px;border:1px solid #d9cfbc;border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:16px}
 textarea{min-height:110px;resize:vertical}
-button{cursor:pointer;font-family:inherit}
-button[type=submit],.primary-btn{padding:12px;background:var(--gold);color:var(--ink);border:0;border-radius:3px;font-weight:500;margin-top:5px}
-#status{margin-top:18px;font-size:.9rem;min-height:1.3em;overflow-wrap:anywhere}
-#lock{max-width:340px;display:flex;flex-direction:column;gap:14px;margin:60px auto}
-#lockStatus{font-size:.85rem;min-height:1.2em}
-.hidden{display:none!important}
-.item{border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
-.item.is-hidden{opacity:.45}
-.item-meta{color:var(--slate);font-size:.8rem;margin:5px 0 10px;overflow-wrap:anywhere}
-.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.item-actions button{padding:7px 12px;border-radius:3px;border:1px solid var(--line);background:none;color:var(--paper);font-size:.8rem}
-.item-actions button:hover{border-color:var(--gold);color:var(--gold)}
-.item-actions button.danger:hover{border-color:#e07856;color:#e07856}
-.list-loading{color:var(--slate);font-size:.85rem}
-.edit-form{display:none;flex-direction:column;gap:10px;margin-top:14px}
-.edit-form.active{display:flex}
-.section-heading{color:var(--gold);font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;margin:24px 0 10px}
-.field-row{display:flex;gap:14px;flex-wrap:wrap}
-.field-row>div{flex:1;min-width:140px}
-.checkbox-row{display:flex;align-items:center;gap:9px}
-.checkbox-row input{width:auto}
-.settings-group{border:1px solid var(--line);padding:16px;border-radius:5px;margin:8px 0 18px}
-.settings-group h2{color:var(--gold);margin-bottom:14px}
-.settings-note{color:var(--slate);font-size:.82rem;margin:0 0 14px}
-@media(max-width:500px){body{padding:17px}.tabs{gap:6px}.tab{padding:8px 10px;font-size:.8rem}}
+label.check{display:flex;gap:10px;align-items:center}label.check input{width:20px;height:20px;margin:0}
+button{min-height:44px;padding:0 20px;border:0;border-radius:999px;cursor:pointer;font:500 .9rem Inter,system-ui,sans-serif;color:#14110a;background:rgba(255,255,255,.3);box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px #fff,0 0 0 .5px rgba(70,55,30,.25),0 8px 20px -8px rgba(70,55,30,.35)}
+button:active{transform:scale(.96)}
+button.main{width:100%;margin-top:18px;background:rgba(199,150,52,.45)}
+button.danger{color:#a1361c}
+.item{padding:14px 16px}.item.off{opacity:.55}.item b{display:block}.item small{color:#665e56;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;display:flex;justify-content:space-between;padding:6px;border-radius:999px;background:rgba(255,253,249,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 1px #e5dccb,0 10px 30px -10px rgba(70,55,30,.35)}
+nav button{box-shadow:none;background:none;padding:0 12px}nav button.on{background:rgba(199,150,52,.32)}
+#status{position:fixed;left:18px;right:18px;bottom:84px;max-width:600px;margin:auto;padding:12px 16px;border-radius:12px;background:#14110a;color:#F5F0E8;text-align:center}
+#status:empty,[hidden]{display:none!important}
 </style>
 </head>
 <body>
-
-<div id="lock">
-  <h1>Admin Access</h1>
-  <p style="color:var(--slate);font-size:.9rem">This page is private. Enter your passphrase to continue.</p>
-  <input type="password" id="pass" placeholder="Passphrase" autocomplete="current-password">
-  <button type="button" id="unlockBtn" class="primary-btn">Unlock</button>
-  <p id="lockStatus"></p>
-</div>
-
-<div id="panel" class="hidden">
-  <h1>Admin Panel</h1>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="book">Books</button>
-    <button class="tab" data-tab="essay">Essays</button>
-    <button class="tab" data-tab="story">Short Stories</button>
-    <button class="tab" data-tab="update">Updates</button>
-    <button class="tab" data-tab="timeline">About Timeline</button>
-    <button class="tab" data-tab="settings">Settings</button>
-  </div>
-
-  <!-- BOOKS -->
-  <div class="panel-section active" id="bookSection">
-    <p class="section-heading">Add Book</p>
-    <form id="bookForm">
-      <label>Title</label><input name="title" required>
-      <label>Tagline / short description</label><input name="tagline">
-      <label>Cover image URL</label><input name="coverUrl" placeholder="https://...">
-      <label>Buy link</label><input name="buyLink">
-      <label>Demo / read link</label><input name="demoLink">
-      <label>Position (lower number appears first)</label><input type="number" name="order" placeholder="1">
-      <div class="checkbox-row"><input type="checkbox" name="comingSoon" id="bookComingSoon"><label for="bookComingSoon">Coming Soon</label></div>
-      <div class="checkbox-row"><input type="checkbox" name="featured" id="bookFeatured"><label for="bookFeatured">Feature this book</label></div>
-      <button type="submit">Publish Book</button>
-    </form>
-    <p class="section-heading">Existing Books</p>
-    <div id="bookList" class="list-loading">Loading...</div>
-  </div>
-
-  <!-- ESSAYS -->
-  <div class="panel-section" id="essaySection">
-    <p class="section-heading">Add Essay</p>
-    <form id="essayForm">
-      <label>Title</label><input name="title" required>
-      <label>Short excerpt</label><input name="excerpt">
-      <label>Full essay text (one paragraph per line)</label><textarea name="body" required></textarea>
-      <label>Position</label><input type="number" name="order" placeholder="1">
-      <div class="checkbox-row"><input type="checkbox" name="featured" id="essayFeatured"><label for="essayFeatured">Feature this essay</label></div>
-      <button type="submit">Publish Essay</button>
-    </form>
-    <p class="section-heading">Existing Essays</p>
-    <div id="essayList" class="list-loading">Loading...</div>
-  </div>
-
-  <!-- SHORT STORIES -->
-  <div class="panel-section" id="storySection">
-    <p class="section-heading">Add Short Story</p>
-    <form id="storyForm">
-      <label>Title</label><input name="title" required>
-      <label>Short excerpt</label><input name="excerpt">
-      <label>Full story text (one paragraph per line)</label><textarea name="body" required></textarea>
-      <label>Position</label><input type="number" name="order" placeholder="1">
-      <div class="checkbox-row"><input type="checkbox" name="featured" id="storyFeatured"><label for="storyFeatured">Feature this story</label></div>
-      <button type="submit">Publish Story</button>
-    </form>
-    <p class="section-heading">Existing Short Stories</p>
-    <div id="storyList" class="list-loading">Loading...</div>
-  </div>
-
-  <!-- UPDATES -->
-  <div class="panel-section" id="updateSection">
-    <p class="section-heading">Add Update</p>
-    <form id="updateForm">
-      <label>Date</label><input type="date" name="date" required>
-      <label>Update text</label><input name="text" required placeholder="e.g. Started writing book three">
-      <button type="submit">Publish Update</button>
-    </form>
-    <p class="section-heading">Existing Updates</p>
-    <div id="updateList" class="list-loading">Loading...</div>
-  </div>
-
-  <!-- ABOUT TIMELINE -->
-  <div class="panel-section" id="timelineSection">
-    <p class="section-heading">Add About Timeline Tile</p>
-    <p class="settings-note">These are the clickable questions in your About section. Each tile opens its full answer.</p>
-    <form id="timelineForm">
-      <label>Question / tile title</label><input name="question" required placeholder="e.g. Why do you write?">
-      <label>Short teaser (optional, for future use)</label><input name="teaser">
-      <label>Full answer</label><textarea name="full" required></textarea>
-      <label>Position (lower number appears first)</label><input type="number" name="order" placeholder="1">
-      <button type="submit">Publish Timeline Tile</button>
-    </form>
-    <p class="section-heading">Existing Timeline Tiles</p>
-    <div id="timelineList" class="list-loading">Loading...</div>
-  </div>
-
-  <!-- SETTINGS -->
-  <div class="panel-section" id="settingsSection">
-    <p class="section-heading">Website Settings</p>
-    <p class="settings-note">Edit text and links used across the public website. Leave a field empty to keep the existing website text unchanged, unless you intentionally save an empty value.</p>
-
-    <form id="settingsForm">
-
-      <div class="settings-group">
-        <h2>Identity & Hero</h2>
-        <label>Site name</label><input name="siteName" placeholder="Kumar Abhigyan">
-        <label>Site description (SEO)</label><textarea name="siteDescription"></textarea>
-        <label>Intro tagline</label><input name="introTagline" placeholder="Clarity takes time.">
-        <label>Hero eyebrow</label><input name="heroEyebrow" placeholder="Writer · Jharkhand, India">
-        <label>Hero roles</label><input name="heroRoles" placeholder="Author · Debater · Philosopher">
-        <label>Hero subtitle</label><textarea name="heroSubtitle"></textarea>
-        <label>Writing since</label><input name="writingSince" placeholder="2024">
-        <label>Homepage quote</label><textarea name="heroQuote" placeholder="Not yet corpses.&#10;Still we rot."></textarea>
-      </div>
-
-      <div class="settings-group">
-        <h2>Currently Reading & Working</h2>
-        <label>Now section label</label><input name="nowLabel" placeholder="Right now">
-        <label>Currently reading</label><input name="currentlyReading">
-        <label>Currently writing</label><input name="currentlyWriting">
-        <label>Currently working on — label</label><input name="currentlyWorkingLabel" placeholder="Currently working on">
-        <label>Currently working on — project</label><input name="currentlyWorkingProject">
-      </div>
-
-      <div class="settings-group">
-        <h2>About Section</h2>
-        <label>About heading</label><input name="aboutHeading">
-        <label>First introduction paragraph</label><textarea name="aboutIntroOne"></textarea>
-        <label>Second introduction paragraph</label><textarea name="aboutIntroTwo"></textarea>
-        <label>First pull quote</label><textarea name="aboutQuoteOne"></textarea>
-        <label>Timeline introduction</label><input name="timelineIntro">
-        <label>Second pull quote</label><textarea name="aboutQuoteTwo"></textarea>
-        <label>Long About text (separate paragraphs with a blank line)</label><textarea name="aboutLongText" style="min-height:220px"></textarea>
-      </div>
-
-      <div class="settings-group">
-        <h2>Section Headings</h2>
-        <label>Books heading</label><input name="booksHeading">
-        <label>Short Stories heading</label><input name="storiesHeading">
-        <label>Essays heading</label><input name="essaysHeading">
-        <label>Updates heading</label><input name="updatesHeading">
-        <label>Subscribe heading</label><input name="subscribeHeading">
-        <label>Subscribe description</label><textarea name="subscribeDescription"></textarea>
-        <label>Subscribe button label</label><input name="subscribeButtonLabel">
-        <label>Contact heading</label><input name="contactHeading">
-        <label>Contact description</label><textarea name="contactDescription"></textarea>
-      </div>
-
-      <div class="settings-group">
-        <h2>Stats & Reach</h2>
-        <label>Books stat label</label><input name="statBooksLabel">
-        <label>Essays stat label</label><input name="statEssaysLabel">
-        <label>Short stories stat label</label><input name="statStoriesLabel">
-        <label>Reach heading</label><input name="reachLabel">
-        <label>Instagram followers number</label><input name="followers" placeholder="9,000+">
-        <label>Followers label</label><input name="followersLabel">
-        <label>Sales last month number</label><input name="salesLastMonth" placeholder="500+">
-        <label>Sales label</label><input name="salesLabel">
-      </div>
-
-      <div class="settings-group">
-        <h2>Navigation</h2>
-        <label>Home</label><input name="navHome">
-        <label>About</label><input name="navAbout">
-        <label>Books</label><input name="navBooks">
-        <label>Stories</label><input name="navStories">
-        <label>Essays</label><input name="navEssays">
-        <label>Latest</label><input name="navLatest">
-        <label>Contact</label><input name="navContact">
-      </div>
-
-      <div class="settings-group">
-        <h2>Contact & Social Links</h2>
-        <label>Contact email</label><input type="email" name="contactEmail">
-        <label>Instagram URL</label><input name="instagramUrl" placeholder="https://www.instagram.com/...">
-        <label>Instagram display label</label><input name="instagramLabel">
-        <label>LinkedIn URL</label><input name="linkedinUrl" placeholder="https://www.linkedin.com/in/...">
-        <label>LinkedIn display label</label><input name="linkedinLabel">
-      </div>
-
-      <div class="settings-group">
-        <h2>Footer</h2>
-        <label>Footer name</label><input name="footerName">
-        <label>Footer tagline</label><input name="footerTagline">
-        <label>Footer email link label</label><input name="footerEmailLabel">
-        <label>Footer Instagram link label</label><input name="footerInstagramLabel">
-        <label>Footer LinkedIn link label</label><input name="footerLinkedinLabel">
-        <label>Footer back-to-top label</label><input name="footerBackToTopLabel">
-        <label>Copyright line</label><input name="copyrightText">
-        <label>Footer quote / easter egg</label><input name="footerQuote">
-      </div>
-
-      <button type="submit">Save All Settings</button>
-    </form>
-  </div>
-
-  <div id="status" role="status" aria-live="polite"></div>
-</div>
-
+<form id="lock">
+  <h1>Admin</h1>
+  <label>Passphrase<input type="password" id="pass" autocomplete="current-password" required></label>
+  <button class="main">Unlock</button>
+</form>
+<main id="panel" hidden></main>
+<nav id="tabs" hidden></nav>
+<div id="status" role="status"></div>
 <script>
 "use strict";
-
-/* CONFIG */
-const SANITY_PROJECT_ID = "zsm7toak";
-const SANITY_DATASET = "production";
-const SANITY_API = `https://${SANITY_PROJECT_ID}.api.sanity.io/v2024-01-01/data/query/${SANITY_DATASET}`;
-const SETTINGS_ID = "siteSettings";
-
-let sessionPass = null;
-let loadedSettings = {};
-
-const $ = (selector, root=document) => root.querySelector(selector);
-const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
-
-function setStatus(message, ok=true){
-  const el = $("#status");
-  el.textContent = message;
-  el.style.color = ok ? "#7fb069" : "#e07856";
-}
-
-function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
-}
-
-async function readJsonResponse(response){
-  const text = await response.text();
-  let data = {};
-  try { data = text ? JSON.parse(text) : {}; }
-  catch { throw new Error("The server returned an unreadable response."); }
-  if(!response.ok){
-    const message = typeof data.error === "string"
-      ? data.error
-      : JSON.stringify(data.error || data);
-    throw new Error(message || `Request failed (${response.status}).`);
-  }
-  return data;
-}
-
-/* LOGIN */
-async function unlockAdmin(){
-  const lockStatus = $("#lockStatus");
-  const typed = $("#pass").value;
-  lockStatus.textContent = "Checking...";
-  lockStatus.style.color = "var(--slate)";
-
-  try{
-    const response = await fetch("/api/verify", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({pass:typed})
-    });
-    const data = await readJsonResponse(response);
-
-    if(data.ok){
-      sessionPass = typed;
-      $("#lock").classList.add("hidden");
-      $("#panel").classList.remove("hidden");
-      await loadAll();
-    }else{
-      lockStatus.textContent = "Incorrect passphrase.";
-      lockStatus.style.color = "#e07856";
-    }
-  }catch(error){
-    lockStatus.textContent = error.message || "Something went wrong. Try again.";
-    lockStatus.style.color = "#e07856";
-  }
-}
-
-$("#unlockBtn").addEventListener("click", unlockAdmin);
-$("#pass").addEventListener("keydown", event => {
-  if(event.key === "Enter") unlockAdmin();
-});
-
-/* TABS */
-$$(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    $$(".tab").forEach(item => item.classList.remove("active"));
-    $$(".panel-section").forEach(section => section.classList.remove("active"));
-    tab.classList.add("active");
-    const section = document.getElementById(`${tab.dataset.tab}Section`);
-    if(section) section.classList.add("active");
-  });
-});
-
-/* SANITY READ */
-async function sanityFetch(query){
-  const response = await fetch(`${SANITY_API}?query=${encodeURIComponent(query)}`);
-  const data = await readJsonResponse(response);
-  return Array.isArray(data.result) ? data.result : [];
-}
-
-/* AUTHENTICATED SERVER CALLS */
-async function apiPublish(doc){
-  const response = await fetch("/api/publish", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({doc,pass:sessionPass})
-  });
-  return readJsonResponse(response);
-}
-
-async function apiMutate(body){
-  const response = await fetch("/api/mutate", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({...body,pass:sessionPass})
-  });
-  return readJsonResponse(response);
-}
-
-/* FORM HELPERS */
-function formValue(form, name){
-  return new FormData(form).get(name);
-}
-function formChecked(form, name){
-  return new FormData(form).get(name) === "on";
-}
-function numberOrDefault(value, fallback=999){
-  return value !== "" && value !== null ? Number(value) : fallback;
-}
-
-async function publishFromForm(form, type){
-  const data = new FormData(form);
-  let doc;
-
-  if(type === "book"){
-    doc = {
-      _type:"book",
-      title:data.get("title"),
-      tagline:data.get("tagline"),
-      coverUrl:data.get("coverUrl"),
-      buyLink:data.get("buyLink"),
-      demoLink:data.get("demoLink"),
-      order:numberOrDefault(data.get("order")),
-      comingSoon:data.get("comingSoon") === "on",
-      featured:data.get("featured") === "on",
-      hidden:false
-    };
-  }else if(type === "essay" || type === "story"){
-    doc = {
-      _type:type === "story" ? "shortStory" : "essay",
-      title:data.get("title"),
-      excerpt:data.get("excerpt"),
-      body:data.get("body"),
-      order:numberOrDefault(data.get("order")),
-      featured:data.get("featured") === "on",
-      hidden:false
-    };
-  }else if(type === "update"){
-    doc = {
-      _type:"update",
-      date:data.get("date"),
-      text:data.get("text"),
-      hidden:false
-    };
-  }else if(type === "timeline"){
-    doc = {
-      _type:"aboutTile",
-      question:data.get("question"),
-      teaser:data.get("teaser"),
-      full:data.get("full"),
-      order:numberOrDefault(data.get("order")),
-      hidden:false
-    };
-  }else{
-    throw new Error("Unknown content type.");
-  }
-
-  await apiPublish(doc);
-  form.reset();
-  await reloadList(type);
-  setStatus("Published successfully.");
-}
-
-/* ADD CONTENT FORMS */
-[
-  ["bookForm","book"],
-  ["essayForm","essay"],
-  ["storyForm","story"],
-  ["updateForm","update"],
-  ["timelineForm","timeline"]
-].forEach(([formId,type]) => {
-  const form = document.getElementById(formId);
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    setStatus("Publishing...");
-    try{
-      await publishFromForm(form,type);
-    }catch(error){
-      setStatus("Could not publish: " + error.message,false);
-    }
-  });
-});
-
-/* CONTENT LISTS */
-const LIST_CONFIG = {
-  book:{
-    element:"bookList",
-    query:'*[_type=="book"]|order(order asc)',
-    title:item=>item.title || "Untitled",
-    meta:item=>[
-      `Position: ${item.order ?? "—"}`,
-      item.tagline,
-      item.comingSoon ? "Coming Soon" : "",
-      item.hidden ? "HIDDEN" : ""
-    ].filter(Boolean).join(" · "),
-    fields:[
-      ["title","Title","text"],
-      ["tagline","Tagline","text"],
-      ["coverUrl","Cover URL","url"],
-      ["buyLink","Buy link","url"],
-      ["demoLink","Demo link","url"],
-      ["order","Position","number"],
-      ["comingSoon","Coming Soon","checkbox"],
-      ["featured","Featured","checkbox"]
-    ]
-  },
-  essay:{
-    element:"essayList",
-    query:'*[_type=="essay"]|order(order asc)',
-    title:item=>item.title || "Untitled",
-    meta:item=>[
-      `Position: ${item.order ?? "—"}`,
-      item.excerpt,
-      item.hidden ? "HIDDEN" : ""
-    ].filter(Boolean).join(" · "),
-    fields:[
-      ["title","Title","text"],
-      ["excerpt","Excerpt","text"],
-      ["body","Full essay text","textarea"],
-      ["order","Position","number"],
-      ["featured","Featured","checkbox"]
-    ]
-  },
-  story:{
-    element:"storyList",
-    query:'*[_type=="shortStory"]|order(order asc)',
-    title:item=>item.title || "Untitled",
-    meta:item=>[
-      `Position: ${item.order ?? "—"}`,
-      item.excerpt,
-      item.hidden ? "HIDDEN" : ""
-    ].filter(Boolean).join(" · "),
-    fields:[
-      ["title","Title","text"],
-      ["excerpt","Excerpt","text"],
-      ["body","Full story text","textarea"],
-      ["order","Position","number"],
-      ["featured","Featured","checkbox"]
-    ]
-  },
-  update:{
-    element:"updateList",
-    query:'*[_type=="update"]|order(date desc)',
-    title:item=>item.date || "Update",
-    meta:item=>[item.text,item.hidden ? "HIDDEN" : ""].filter(Boolean).join(" · "),
-    fields:[
-      ["date","Date","date"],
-      ["text","Update text","text"]
-    ]
-  },
-  timeline:{
-    element:"timelineList",
-    query:'*[_type=="aboutTile"]|order(order asc)',
-    title:item=>item.question || "Untitled question",
-    meta:item=>[
-      `Position: ${item.order ?? "—"}`,
-      item.teaser,
-      item.hidden ? "HIDDEN" : ""
-    ].filter(Boolean).join(" · "),
-    fields:[
-      ["question","Question / title","text"],
-      ["teaser","Short teaser","text"],
-      ["full","Full answer","textarea"],
-      ["order","Position","number"]
-    ]
-  }
+const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
+const ORDER = ["order", "Position (1 shows first)", "number"], FEATURE = ["featured", "Feature it", "checkbox"];
+const WRITING = [["title", "Title"], ["excerpt", "Short excerpt"], ["body", "Full text (one paragraph per line)", "textarea"], ORDER, FEATURE];
+const TYPES = {
+  book: ["Books", [["title", "Title"], ["tagline", "Short description"], ["coverUrl", "Cover (web link or /file.jpg)"], ["buyLink", "Buy link"], ["demoLink", "Preview link"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
+  essay: ["Essays", WRITING],
+  shortStory: ["Short stories", WRITING],
+  update: ["Updates", [["date", "Date", "date"], ["text", "Update"]]],
+  aboutTile: ["About questions (the pills)", [["question", "Question"], ["teaser", "Teaser (optional)"], ["full", "Answer", "textarea"], ORDER]]
+};
+// tab: [content types, {group name: setting keys}]
+const TABS = {
+  Home: [[], {
+    "Top of the page": "siteName introTagline heroEyebrow heroRoles heroSubtitle heroQuote writingSince siteDescription",
+    "Right now": "nowLabel readingLabel currentlyReading writingLabel currentlyWriting currentlyWorkingLabel currentlyWorkingProject",
+    "Numbers": "statBooksLabel statEssaysLabel statStoriesLabel reachLabel followers followersLabel salesLastMonth salesLabel"
+  }],
+  Books: [["book"], { "Book section text": "booksHeading latestReleaseLabel buyLabel buyEbookLabel readDemoLabel comingSoonLabel" }],
+  Writing: [["essay", "shortStory", "update"], {
+    "Writing section text": "essaysHeading storiesHeading updatesHeading showMoreLabel",
+    "Classics reading lists": "classicEssays classicStories"
+  }],
+  About: [["aboutTile"], { "About text": "aboutHeading aboutIntroOne aboutIntroTwo aboutQuoteOne timelineIntro aboutQuoteTwo aboutLongText readMoreLabel readLessLabel" }],
+  Site: [[], {
+    "Menu names": "navHome navAbout navBooks navStories navEssays navLatest navContact",
+    "Contact and social": "contactHeading contactDescription contactEmail instagramUrl instagramLabel linkedinUrl linkedinLabel",
+    "Signup box": "subscribeHeading subscribeDescription subscribeButtonLabel emailPlaceholder signupMessage",
+    "Footer and browser tab": "footerName footerTagline footerEmailLabel footerInstagramLabel footerLinkedinLabel footerBackToTopLabel copyrightText footerQuote titleSuffix",
+    "Hide sections": "hideStats hideNow hideQuote hideTeaser hideFeatured hideAbout hideBooks hideReach hideStories hideEssays hideUpdates hideSubscribe hideContact"
+  }]
+};
+const LONG = /^(siteDescription|heroSubtitle|heroQuote|aboutIntro|aboutQuote|aboutLong|subscribeDescription|contactDescription|classic)/;
+// where to read the text the site shows by default
+const SHOWN = {
+  siteName: ".logo", introTagline: ".intro-tagline", heroEyebrow: ".hero-eyebrow", heroRoles: ".hero-roles", heroSubtitle: ".hero-sub", heroQuote: ".quote p",
+  nowLabel: ".now-label", currentlyWorkingProject: ".teaser h3", followers: "#statFollowers", salesLastMonth: "#statSales", aboutHeading: "#about .section-title",
+  aboutIntroOne: ".about-opener", timelineIntro: ".timeline-intro", booksHeading: "#books .section-title", essaysHeading: "#essays .section-title",
+  storiesHeading: "#stories .section-title", contactHeading: "#contact .section-title", footerName: ".footer-name", footerTagline: ".footer-tagline", footerQuote: "#easter"
 };
 
-function createEditField(item, field){
-  const [name,label,type] = field;
-  const value = item[name] ?? "";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nice = k => { const w = k.replace(/([A-Z])/g, " $1").toLowerCase(); return w[0].toUpperCase() + w.slice(1); };
+let pass = "", settings = {}, items = {}, shown = {}, timer;
 
-  if(type === "checkbox"){
-    return `<div class="checkbox-row">
-      <input type="checkbox" class="edit-value" data-field="${name}" ${value ? "checked" : ""}>
-      <label>${escapeHtml(label)}</label>
-    </div>`;
-  }
-
-  if(type === "textarea"){
-    return `<label>${escapeHtml(label)}</label>
-      <textarea class="edit-value" data-field="${name}">${escapeHtml(value)}</textarea>`;
-  }
-
-  return `<label>${escapeHtml(label)}</label>
-    <input class="edit-value" data-field="${name}" type="${type}" value="${escapeHtml(value)}">`;
+function say(message) {
+  clearTimeout(timer);
+  $("status").textContent = message;
+  timer = setTimeout(() => { $("status").textContent = ""; }, 5000);
+}
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, pass }) });
+  if (!r.ok) throw new Error(r.status === 401 ? "Incorrect passphrase." : `Request failed (${r.status}).`);
+}
+async function read(query) {
+  const r = await fetch(`${API}?query=${encodeURIComponent(query)}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("Could not load your content.");
+  return (await r.json()).result;
 }
 
-function renderList(type, items){
-  const config = LIST_CONFIG[type];
-  const list = document.getElementById(config.element);
+function field([key, label, type = "text"], value, hint = "") {
+  if (type === "checkbox") return `<label class="check"><input type="checkbox" name="${key}" ${value && value !== "" ? "checked" : ""}>${esc(label)}</label>`;
+  if (type === "textarea") return `<label>${esc(label)}<textarea name="${key}" placeholder="${esc(hint)}">${esc(value)}</textarea></label>`;
+  return `<label>${esc(label)}<input type="${type}" name="${key}" value="${esc(value)}" placeholder="${esc(hint)}"></label>`;
+}
+function values(form, fields) {
+  return Object.fromEntries(fields.map(([key, , type]) => {
+    const input = form.elements.namedItem(key);
+    if (type === "checkbox") return [key, input.checked];
+    if (type === "number") return [key, input.value === "" ? 999 : Number(input.value)];
+    return [key, input.value];
+  }));
+}
+const settingField = key => {
+  if (key.startsWith("hide")) return field([key, "Hide " + nice(key.slice(4)).toLowerCase(), "checkbox"], settings[key]);
+  const help = key.startsWith("classic") ? "One per line: Title | Author | Note | https link. Empty keeps the starter list; type none to hide it." : shown[key] || "";
+  return field([key, nice(key), LONG.test(key) ? "textarea" : "text"], settings[key], help);
+};
 
-  if(!items.length){
-    list.innerHTML = `<p class="list-loading">Nothing here yet.</p>`;
-    return;
-  }
-
-  list.innerHTML = items.map(item => `
-    <article class="item ${item.hidden ? "is-hidden" : ""}" data-id="${escapeHtml(item._id)}">
-      <h2>${escapeHtml(config.title(item))}${item.featured ? " ★" : ""}</h2>
-      <div class="item-meta">${escapeHtml(config.meta(item))}</div>
-
-      <div class="item-actions">
-        <button type="button" class="editBtn">Edit</button>
-        <button type="button" class="hideBtn" data-hidden="${Boolean(item.hidden)}">${item.hidden ? "Unhide" : "Hide"}</button>
-        <button type="button" class="danger deleteBtn">Delete</button>
-      </div>
-
-      <div class="edit-form">
-        ${config.fields.map(field => createEditField(item,field)).join("")}
-        <button type="button" class="saveEditBtn primary-btn">Save Changes</button>
-      </div>
-    </article>
-  `).join("");
-
-  wireList(type);
+function listHtml(type) {
+  const [, fields] = TYPES[type];
+  return (items[type] || []).map(it => `<div class="item ${it.hidden ? "off" : ""}" data-id="${esc(it._id)}">
+    <b>${esc(it.title || it.question || it.date || "Untitled")}${it.featured ? " ★" : ""}</b><small>${esc(it.text || it.tagline || it.excerpt || it.teaser || "")}${it.hidden ? " (hidden)" : ""}</small>
+    <div class="row"><button type="button" data-act="edit">Edit</button><button type="button" data-act="hide">${it.hidden ? "Unhide" : "Hide"}</button><button type="button" class="danger" data-act="delete">Delete</button></div>
+    <form data-type="${type}" data-id="${esc(it._id)}" hidden>${fields.map(f => field(f, it[f[0]])).join("")}<button class="main">Save changes</button></form></div>`).join("") || "<p><small>Nothing here yet.</small></p>";
+}
+async function load(type) {
+  items[type] = await read(`*[_type=="${type}"]|order(${type === "update" ? "date desc" : "order asc"})`);
+  $("list-" + type).innerHTML = listHtml(type);
 }
 
-function wireList(type){
-  const config = LIST_CONFIG[type];
-  const list = document.getElementById(config.element);
-
-  list.addEventListener("click", async event => {
-    const button = event.target.closest("button");
-    if(!button) return;
-
-    const item = button.closest(".item");
-    if(!item) return;
-
-    const id = item.dataset.id;
-
-    if(button.classList.contains("editBtn")){
-      item.querySelector(".edit-form").classList.toggle("active");
-      return;
-    }
-
-    if(button.classList.contains("hideBtn")){
-      const willHide = button.dataset.hidden !== "true";
-      setStatus("Updating...");
-      try{
-        await apiMutate({action:"patch",id,fields:{hidden:willHide}});
-        await reloadList(type);
-        setStatus(willHide ? "Item hidden." : "Item is visible again.");
-      }catch(error){
-        setStatus("Could not update: " + error.message,false);
-      }
-      return;
-    }
-
-    if(button.classList.contains("deleteBtn")){
-      if(!confirm("Delete this permanently? This cannot be undone.")) return;
-      setStatus("Deleting...");
-      try{
-        await apiMutate({action:"delete",id});
-        await reloadList(type);
-        setStatus("Item deleted.");
-      }catch(error){
-        setStatus("Could not delete: " + error.message,false);
-      }
-      return;
-    }
-
-    if(button.classList.contains("saveEditBtn")){
-      const fields = {};
-      item.querySelectorAll(".edit-value").forEach(input => {
-        const name = input.dataset.field;
-        fields[name] = input.type === "checkbox"
-          ? input.checked
-          : input.type === "number"
-            ? numberOrDefault(input.value)
-            : input.value;
-      });
-
-      setStatus("Saving changes...");
-      try{
-        await apiMutate({action:"patch",id,fields});
-        await reloadList(type);
-        setStatus("Changes saved.");
-      }catch(error){
-        setStatus("Could not save: " + error.message,false);
-      }
-    }
+function show(tab) {
+  document.querySelectorAll("[data-tab]").forEach(el => {
+    if (el.tagName === "BUTTON") el.classList.toggle("on", el.dataset.tab === tab);
+    else el.hidden = el.dataset.tab !== tab;
   });
+  scrollTo(0, 0);
+}
+function build() {
+  $("panel").innerHTML = Object.entries(TABS).map(([tab, [types, groups]]) => `<section data-tab="${tab}"><h1>${tab}</h1>
+    ${types.map(t => `<h2>${TYPES[t][0]}</h2><details><summary>+ Add new</summary><form data-type="${t}">${TYPES[t][1].map(f => field(f, "")).join("")}<button class="main">Publish</button></form></details><div id="list-${t}">Loading…</div>`).join("")}
+    <h2>Text and settings</h2>${Object.entries(groups).map(([name, keys]) => `<details><summary>${name}</summary><form data-keys="${keys}">${keys.split(" ").map(settingField).join("")}<button class="main">Save</button></form></details>`).join("")}</section>`).join("");
+  $("tabs").innerHTML = Object.keys(TABS).map(t => `<button type="button" data-tab="${t}">${t}</button>`).join("");
+  $("panel").hidden = $("tabs").hidden = false;
+  show("Home");
 }
 
-async function reloadList(type){
-  const config = LIST_CONFIG[type];
-  const list = document.getElementById(config.element);
-  list.textContent = "Loading...";
-  try{
-    const items = await sanityFetch(config.query);
-    renderList(type,items);
-  }catch(error){
-    list.textContent = "Could not load this list: " + error.message;
-  }
-}
-
-/* SETTINGS: load and preserve existing document fields */
-const settingsForm = $("#settingsForm");
-
-async function loadSettings(){
-  const docs = await sanityFetch(`*[_id=="${SETTINGS_ID}"]`);
-  loadedSettings = docs[0] || {};
-
-  $$("[name]",settingsForm).forEach(input => {
-    const key = input.name;
-    const value = loadedSettings[key];
-
-    if(value === undefined || value === null){
-      input.value = "";
-    }else{
-      input.value = String(value);
-    }
-  });
-}
-
-settingsForm.addEventListener("submit", async event => {
+$("lock").addEventListener("submit", async event => {
   event.preventDefault();
-  setStatus("Saving settings...");
-
-  try{
-    const updates = {};
-    new FormData(settingsForm).forEach((value,key) => {
-      updates[key] = String(value);
-    });
-
-    /* Merge with the current document so older or unrelated settings survive. */
-    const doc = {
-      ...loadedSettings,
-      ...updates,
-      _id:SETTINGS_ID,
-      _type:"siteSettings"
-    };
-
-    await apiMutate({action:"upsertSettings",doc});
-    loadedSettings = doc;
-    setStatus("All settings saved successfully.");
-  }catch(error){
-    setStatus("Could not save settings: " + error.message,false);
-  }
+  say("Checking…");
+  try {
+    pass = $("pass").value;
+    await post("/api/verify", {});
+    settings = (await read('*[_id=="siteSettings"][0]')) || {};
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+      for (const [key, selector] of Object.entries(SHOWN)) shown[key] = page.querySelector(selector)?.textContent.trim().replace(/\s+/g, " ") || "";
+    } catch { /* hints are optional */ }
+    $("lock").hidden = true;
+    build();
+    say("");
+    Object.keys(TYPES).forEach(type => load(type).catch(e => say(e.message)));
+  } catch (error) { say(error.message); }
 });
 
-/* LOAD ALL ADMIN CONTENT */
-async function loadAll(){
-  await Promise.all([
-    reloadList("book"),
-    reloadList("essay"),
-    reloadList("story"),
-    reloadList("update"),
-    reloadList("timeline"),
-    loadSettings()
-  ]);
-}
+$("tabs").addEventListener("click", e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
+
+$("panel").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.target, button = form.querySelector("button.main");
+  button.disabled = true;
+  say("Saving…");
+  try {
+    if (form.dataset.keys) {
+      // Read the latest copy first; if that fails, nothing is overwritten.
+      const doc = { ...(await read('*[_id=="siteSettings"][0]')), _id: "siteSettings", _type: "siteSettings" };
+      for (const key of form.dataset.keys.split(" ")) {
+        const input = form.elements.namedItem(key);
+        doc[key] = input.type === "checkbox" ? (input.checked ? "yes" : "") : input.value;
+      }
+      await post("/api/mutate", { action: "upsertSettings", doc });
+      settings = doc;
+    } else {
+      const { type, id } = form.dataset, data = values(form, TYPES[type][1]);
+      if (id) await post("/api/mutate", { action: "patch", id, fields: data });
+      else {
+        if (!Object.values(data)[0]) throw new Error("Fill in the first box.");
+        await post("/api/publish", { doc: { ...data, _type: type, hidden: false } });
+        form.reset();
+        form.closest("details").open = false;
+      }
+      await load(type);
+    }
+    say("Saved.");
+  } catch (error) { say(error.message); }
+  button.disabled = false;
+});
+
+$("panel").addEventListener("click", async event => {
+  const act = event.target.dataset.act;
+  if (!act) return;
+  const card = event.target.closest(".item"), id = card.dataset.id, type = card.querySelector("form").dataset.type;
+  if (act === "edit") { const form = card.querySelector("form"); form.hidden = !form.hidden; return; }
+  if (act === "delete" && !confirm("Delete this permanently?")) return;
+  try {
+    if (act === "delete") await post("/api/mutate", { action: "delete", id });
+    else await post("/api/mutate", { action: "patch", id, fields: { hidden: !card.classList.contains("off") } });
+    await load(type);
+    say("Done.");
+  } catch (error) { say(error.message); }
+});
 </script>
 </body>
 </html>
