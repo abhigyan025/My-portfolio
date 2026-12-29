@@ -98,7 +98,10 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     "Read More": "readMoreLabel", "Read Less": "readLessLabel",
     "Latest Release": "latestReleaseLabel", "Read Demo": "readDemoLabel",
     "Buy": "buyLabel", "Buy Ebook": "buyEbookLabel",
-    "Coming Soon": "comingSoonLabel", "Show More": "showMoreLabel"
+    "Coming Soon": "comingSoonLabel", "Show More": "showMoreLabel",
+    "View more": "viewMoreLabel", "Read": "readLabel", "Read free": "readFreeLabel", "Featured": "featuredLabel",
+    "Read Featured Essay": "readEssayLabel", "Read Featured Story": "readStoryLabel",
+    "Classics worth reading": "classicsHeading", "By other authors.": "classicsNote"
   };
   const sections = {
     hideStats: ".stats", hideNow: ".now", hideQuote: ".quote", hideTeaser: ".teaser",
@@ -136,7 +139,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
 
     const map = new Map(Object.entries(labels).filter(([, key]) => s[key]).map(([text, key]) => [text, s[key]]));
     if (!map.size) return;
-    const relabel = () => document.querySelectorAll("button, a.btn, span.read-time").forEach(el => {
+    const relabel = () => document.querySelectorAll("button, a.btn, span.read-time, .classics>h3, .classics>p").forEach(el => {
       if (el.textContent === el.dataset.label) return;
       const next = map.get(el.textContent.trim());
       if (next) { el.dataset.label = next; el.textContent = next; }
