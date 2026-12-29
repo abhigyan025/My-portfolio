@@ -64,7 +64,8 @@ const TABS = {
   Books: [["book"], { "Book section text": "booksHeading latestReleaseLabel buyLabel buyEbookLabel readDemoLabel comingSoonLabel" }],
   Writing: [["essay", "shortStory", "update"], {
     "Writing section text": "essaysHeading storiesHeading updatesHeading showMoreLabel",
-    "Classics reading lists": "classicEssays classicStories"
+    "Classics reading lists": "classicEssays classicStories",
+    "Buttons and labels": "viewMoreLabel readLabel readEssayLabel readStoryLabel featuredLabel classicsHeading classicsNote readFreeLabel"
   }],
   About: [["aboutTile"], { "About text": "aboutHeading aboutIntroOne aboutIntroTwo aboutQuoteOne timelineIntro aboutQuoteTwo aboutLongText readMoreLabel readLessLabel" }],
   Site: [[], {
@@ -75,7 +76,7 @@ const TABS = {
     "Hide sections": "hideStats hideNow hideQuote hideTeaser hideFeatured hideAbout hideBooks hideReach hideStories hideEssays hideUpdates hideSubscribe hideContact"
   }]
 };
-const LONG = /^(siteDescription|heroSubtitle|heroQuote|aboutIntro|aboutQuote|aboutLong|subscribeDescription|contactDescription|classic)/;
+const LONG = /^(siteDescription|heroSubtitle|heroQuote|aboutIntro|aboutQuote|aboutLong|subscribeDescription|contactDescription|classicEssays|classicStories)/;
 // grey examples: the text the site shows when a box is left empty
 const HINTS = {
   siteName: "Kumar Abhigyan", introTagline: "Clarity takes time.", heroEyebrow: "Writer · Jharkhand, India", heroRoles: "Author • Debater • Philosopher",
@@ -87,6 +88,8 @@ const HINTS = {
   salesLastMonth: "500+", salesLabel: "Sales Last Month",
   booksHeading: "Books", latestReleaseLabel: "Latest Release", buyLabel: "Buy", buyEbookLabel: "Buy Ebook", readDemoLabel: "Read Demo", comingSoonLabel: "Coming Soon",
   essaysHeading: "Essays", storiesHeading: "Short Stories", updatesHeading: "Latest Updates", showMoreLabel: "Show More",
+  viewMoreLabel: "View more", readLabel: "Read", readEssayLabel: "Read Featured Essay", readStoryLabel: "Read Featured Story", featuredLabel: "Featured",
+  classicsHeading: "Classics worth reading", classicsNote: "By other authors.", readFreeLabel: "Read free",
   classicEssays: "Self-Reliance | Ralph Waldo Emerson | On trusting your own judgement. | https://…",
   classicStories: "The Bet | Anton Chekhov | A wager that changes two lives. | https://…",
   aboutHeading: "Kumar Abhigyan", aboutIntroOne: "Kumar Abhigyan grew up in a part of Jharkhand…", aboutIntroTwo: "He spent more time with trees than with books…",
