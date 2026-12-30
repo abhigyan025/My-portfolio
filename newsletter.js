@@ -1,5 +1,13 @@
 /* Site add-ons. Loaded before script.js (file name kept so index.html is unchanged). */
 (() => {
+  // Visitor counts, or ?preview=1 to see hidden items (preview visits are not counted).
+  if (!new URLSearchParams(location.search).has("preview")) {
+    document.head.append(Object.assign(document.createElement("script"), { src: "/_vercel/insights/script.js", defer: true }));
+  } else document.addEventListener("DOMContentLoaded", () => {
+    const fetchLive = window.sanityFetch;
+    window.sanityFetch = query => fetchLive(query.replace(" && hidden != true", ""));
+  });
+
   const polish = document.createElement("link");
   polish.rel = "stylesheet";
   polish.href = "polish.css";
