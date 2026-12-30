@@ -47,3 +47,23 @@ body:not(:has(.update-item)) a[href="#updates"]{display:none !important;}
 /* Email signup has no service behind it yet. Delete this line once it does. */
 .subscribe,.subscribe + .gold-divider{display:none;}
 body.dark .achievement strong,body.dark .nav-links a.active{color:#F5F0E8;}
+
+/* Reading pages set like a book. */
+.reading-content{max-width:640px;padding-left:26px;padding-right:26px;}
+.essay-full h2{text-align:center;margin-bottom:0;}
+.essay-full h2::after{content:"❦";display:block;margin:18px 0 30px;color:var(--gold);font-size:1.2rem;}
+.essay-full .essay-meta{text-align:center;}
+.essay-full p:not(.essay-meta){font-family:'EB Garamond',Georgia,serif;font-size:1.25rem;line-height:1.65;margin:0;opacity:.95;text-indent:1.5em;text-align:justify;hyphens:auto;}
+.essay-full h2 + p:not(.essay-meta){text-indent:0;}
+.essay-full h2 + p::first-letter{float:left;font-size:3.4em;line-height:.85;padding:4px 8px 0 0;color:var(--gold);}
+.essay-full p.scene-break{text-align:center;text-indent:0;margin:1.2em 0;}
+.essay-full.font-large p:not(.essay-meta){font-size:1.45rem;}
+.essay-full.font-small p:not(.essay-meta){font-size:1.08rem;}
+
+/* Reading Mode library. */
+.reading-content:has(.essay-full.active) .library{display:none;}
+.library h2{text-align:center;margin-bottom:28px;}
+.library h3{margin:28px 0 4px;color:var(--gold);}
+.library-item{display:block;width:100%;padding:16px 0;border:0;border-bottom:1px solid rgba(181,134,42,.3);background:none;color:inherit;text-align:left;cursor:pointer;}
+.library-item strong{display:block;font:600 1.15rem 'Playfair Display',serif;}
+.library-item span{font:italic 1.05rem 'EB Garamond',Georgia,serif;opacity:.75;}

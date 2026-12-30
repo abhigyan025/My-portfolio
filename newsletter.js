@@ -207,3 +207,76 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     new MutationObserver(resize).observe(document.body, { childList: true, subtree: true });
   });
 })();
+
+/* Reading Mode library and book-style paragraphs. */
+(() => {
+  const reader = document.getElementById("readingMode");
+  const content = reader?.querySelector(".reading-content");
+  if (!content) return;
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" }));
+  const make = (tag, text = "", className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+  const library = make("div", "", "library");
+  content.prepend(library);
+
+  // Each line of the text becomes its own paragraph, as in a book.
+  const typeset = () => content.querySelectorAll(".essay-full p:not(.essay-meta)").forEach(p => {
+    if (!p.querySelector("br")) {
+      if (/^[*•~\s—-]+$/.test(p.textContent)) p.classList.add("scene-break");
+      return;
+    }
+    p.replaceWith(...p.innerHTML.split(/<br\s*\/?>/).filter(line => line.trim()).map(line => Object.assign(document.createElement("p"), { innerHTML: line.trim() })));
+  });
+  new MutationObserver(typeset).observe(content, { childList: true, subtree: true });
+
+  const closePieces = () => {
+    content.querySelector("#lib-open")?.remove();
+    content.querySelectorAll(".essay-full").forEach(panel => panel.classList.remove("active"));
+  };
+
+  function openPiece(item) {
+    closePieces();
+    const panel = make("article", "", "essay-full active");
+    panel.id = "lib-open";
+    const minutes = Math.max(1, Math.round(String(item.body ?? "").trim().split(/\s+/).length / 200));
+    panel.append(make("span", "← All writing", "backToEssays"), make("p", `${minutes} min read`, "essay-meta"), make("h2", item.title || "Untitled"));
+    String(item.body ?? "").split(/\n+/).map(line => line.trim()).filter(Boolean).forEach(line => panel.append(make("p", line)));
+    content.append(panel);
+    reader.scrollTop = 0;
+  }
+
+  async function showLibrary() {
+    closePieces();
+    reader.scrollTop = 0;
+    library.replaceChildren(make("p", "Loading…"));
+    const items = await window.sanityFetch('*[_type in ["essay","shortStory"] && hidden != true] | order(order asc){_type,title,excerpt,body}');
+    library.replaceChildren(make("h2", "Reading Room"));
+    [["shortStory", "Short Stories"], ["essay", "Essays"]].forEach(([type, heading]) => {
+      const list = items.filter(item => item._type === type);
+      if (!list.length) return;
+      library.append(make("h3", heading));
+      list.forEach(item => {
+        const row = make("button", "", "library-item");
+        row.type = "button";
+        row.append(make("strong", item.title || "Untitled"), make("span", item.excerpt || ""));
+        row.addEventListener("click", () => openPiece(item));
+        library.append(row);
+      });
+    });
+    if (!items.length) library.append(make("p", "Nothing could be loaded. Close this and try again."));
+  }
+
+  document.getElementById("readingToggle")?.addEventListener("click", showLibrary);
+  // Inside the library, Back returns to the list instead of closing the reader.
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.("#lib-open .backToEssays")) return;
+    event.stopPropagation();
+    closePieces();
+    reader.scrollTop = 0;
+  }, true);
+  // Opening a piece from a card on the page hides the library.
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.(".essayBtn")) return;
+    content.querySelector("#lib-open")?.remove();
+    library.replaceChildren();
+  }, true);
+})();
