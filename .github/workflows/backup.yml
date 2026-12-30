@@ -1,0 +1,28 @@
+name: Monthly content backup
+on:
+  schedule:
+    - cron: "30 3 1 * *" # 1st of each month, 09:00 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Save published content to the backups branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --depth 1 --branch backups "$url" out || { git init -b backups out; git -C out remote add origin "$url"; }
+          cd out
+          curl -fsS -G "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production" --data-urlencode 'query=*[!(_id in path("_.**"))]' -o response.json
+          jq -e '.result | length > 0' response.json
+          jq '.result' response.json > "content-$(date +%F).json"
+          rm response.json
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git config user.name "backup-bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Backup $(date +%F)"
+          git push origin backups
