@@ -1,4 +1,8 @@
 {
   "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 },
-  "rewrites": [{ "source": "/(about|books|stories|essays|updates|contact|writing)", "destination": "/index.html" }]
+  "functions": { "api/page.js": { "includeFiles": "index.html" } },
+  "rewrites": [
+    { "source": "/(about|books|stories|essays|updates|contact)", "destination": "/api/page?page=$1" },
+    { "source": "/writing", "destination": "/index.html" }
+  ]
 }
