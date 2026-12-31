@@ -44,8 +44,11 @@ export function render(type, slug, items, settings = {}) {
   const url = `${SITE}/${path}/${encodeURIComponent(slug)}`;
   const title = `${item.title} — Kumar Abhigyan`;
   const description = item.excerpt || lines[0]?.slice(0, 155) || "";
+  const schema = JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: item.title, description, url, image: `${SITE}/og.png`,
+    author: { "@type": "Person", "@id": `${SITE}/#author`, name: "Kumar Abhigyan", url: `${SITE}/` } }).replace(/</g, "\\u003c");
   const head = `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}">
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${schema}</script>`;
   const body = `<div class="bar" id="bar"></div><main>
 <div class="row"><a href="/${path}">← ${label}</a><span><button type="button" data-step="-.12">A−</button> <button type="button" data-step=".12">A+</button></span></div>
 <h1>${esc(item.title)}</h1><p class="meta">Kumar Abhigyan · ${minutes} min read</p>
