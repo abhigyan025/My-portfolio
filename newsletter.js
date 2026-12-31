@@ -280,3 +280,15 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     library.replaceChildren();
   }, true);
 })();
+
+/* Read buttons open each piece's own page (preview mode keeps the pop-up). */
+document.addEventListener("click", event => {
+  const button = event.target.closest?.(".essayBtn");
+  if (!button || new URLSearchParams(location.search).has("preview")) return;
+  const panel = document.getElementById(button.dataset.target);
+  const slug = String(panel?.querySelector("h2")?.textContent ?? "").normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  if (!slug) return;
+  event.stopPropagation();
+  location.href = `/${panel.dataset.prefix === "story" ? "stories" : "essays"}/${encodeURIComponent(slug)}`;
+}, true);
