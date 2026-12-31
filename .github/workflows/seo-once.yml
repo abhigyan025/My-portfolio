@@ -1,0 +1,34 @@
+name: One-off structured data
+on:
+  push:
+    branches: [build/seo]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/seo.py <<'EOF'
+          import json
+          def swap(path, old, new):
+              text = open(path, encoding="utf-8").read()
+              assert text.count(old) == 1, (path, old)
+              open(path, "w", encoding="utf-8").write(text.replace(old, new))
+          author = {"@id": "https://www.kumarabhigyan.ink/#author"}
+          books = ["Dreams Beyond The Moonrise", "The Illusion of Stability", "Threads of Tomorrow", "The World from an Indian Teenager's POV"]
+          rows = "".join(",\n    " + json.dumps({"@type": "Book", "name": b, "author": author}) for b in books)
+          end = '"author": { "@id": "https://www.kumarabhigyan.ink/#author" }\n    }'
+          swap("index.html", end, end + rows)
+          swap("api/piece.js", "  const head = `", '''  const schema = JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: item.title, description, url, image: `${SITE}/og.png`,
+              author: { "@type": "Person", "@id": `${SITE}/#author`, name: "Kumar Abhigyan", url: `${SITE}/` } }).replace(/</g, "\\\\u003c");
+            const head = `''')
+          swap("api/piece.js", 'content="summary_large_image">`;', 'content="summary_large_image">\n<script type="application/ld+json">${schema}</script>`;')
+          EOF
+          python3 /tmp/seo.py
+          node --check api/piece.js || node --input-type=module --check < api/piece.js
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git commit -am "Add book and article structured data"
+          git push origin HEAD:build/seo
