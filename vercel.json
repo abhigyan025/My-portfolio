@@ -2,6 +2,7 @@
   "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 },
   "functions": { "api/page.js": { "includeFiles": "index.html" } },
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/essays/:slug", "destination": "/api/piece?type=essay&slug=:slug" },
     { "source": "/stories/:slug", "destination": "/api/piece?type=shortStory&slug=:slug" },
     { "source": "/(about|books|stories|essays|updates|contact)", "destination": "/api/page?page=$1" },
