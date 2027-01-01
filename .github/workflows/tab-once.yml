@@ -1,0 +1,29 @@
+name: One-off updates tab
+on:
+  push:
+    branches: [fix/admin-updates]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/tab.py <<'EOF'
+          path = "admin/index.html"
+          text = open(path, encoding="utf-8").read()
+          def swap(old, new):
+              global text
+              assert text.count(old) == 1, old
+              text = text.replace(old, new)
+          swap('Writing: [["essay", "shortStory", "update"], {', 'Writing: [["essay", "shortStory"], {')
+          swap('"essaysHeading storiesHeading updatesHeading showMoreLabel"', '"essaysHeading storiesHeading showMoreLabel"')
+          swap('  About: [["aboutTile"]', '  Updates: [["update"], { "Updates section text": "updatesHeading" }],\n  About: [["aboutTile"]')
+          open(path, "w", encoding="utf-8").write(text)
+          EOF
+          python3 /tmp/tab.py
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git commit -am "Admin: Updates has its own tab"
+          git push origin HEAD:fix/admin-updates
