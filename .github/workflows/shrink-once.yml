@@ -1,0 +1,35 @@
+name: One-off image compression
+on:
+  push:
+    branches: [build/speed]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install pillow
+          cat > /tmp/shrink.py <<'EOF'
+          import io, os
+          from PIL import Image, ImageOps
+          for name in ["favicon.png", "Moonrise.jpg", "Illusion.jpg", "Threads.jpg", "Teenager.jpg", "ICanForIAm.jpg"]:
+              old = os.path.getsize(name)
+              im = ImageOps.exif_transpose(Image.open(name))
+              out = io.BytesIO()
+              if name.endswith(".png"):
+                  im.thumbnail((192, 192))
+                  im.save(out, "PNG", optimize=True)
+              else:
+                  im = im.convert("RGB")
+                  im.thumbnail((900, 1400))
+                  im.save(out, "JPEG", quality=84, optimize=True, progressive=True)
+              if out.tell() < old:
+                  open(name, "wb").write(out.getvalue())
+          EOF
+          python3 /tmp/shrink.py
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git commit -am "Compress book covers and favicon"
+          git push origin HEAD:build/speed
