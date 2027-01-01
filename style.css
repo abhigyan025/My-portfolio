@@ -261,7 +261,7 @@ body.dark .now-text em{color:#F5F0E8;}
 /* teaser */
 .teaser{padding:70px 0;text-align:center;}
 .teaser p{color:var(--slate);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
-.teaser h3{font-size:1.5rem;max-width:600px;margin:0 auto;line-height:1.4;font-weight:600;}
+.teaser h2{font-size:1.5rem;max-width:600px;margin:0 auto;line-height:1.4;font-weight:600;}
 
 section{padding:190px 0;}
 .section-title{font-size:clamp(1.7rem,4vw,2.8rem);margin-bottom:64px;letter-spacing:-.02em;}
@@ -543,7 +543,7 @@ body.dark .nav-links a.active{color:var(--paper);}
   .quote p{font-size:1.15rem;}
 
   .teaser{padding:48px 0;}
-  .teaser h3{font-size:1.15rem;}
+  .teaser h2{font-size:1.15rem;}
 
   .featured-grid{grid-template-columns:130px 1fr;gap:22px;}
 
@@ -599,3 +599,27 @@ body.dark .nav-links a.active{color:var(--paper);}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;}
 }
+
+/* headings for screen readers, section intros and book pages */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.section-title:has(+ .page-intro){margin-bottom:12px;}
+.page-intro{color:var(--slate);max-width:520px;margin-bottom:40px;line-height:1.8;}
+.footer-official{color:var(--slate);font-size:.8rem;margin-top:8px;}
+.book-cover-wrap a{display:block;}
+.book-cover-wrap img,.featured-grid img{height:auto;}
+.book-page{padding:20px 0 80px;}
+.book-page h1{font-size:clamp(1.6rem,4vw,2.6rem);margin-bottom:10px;}
+.book-page .featured-grid img{aspect-ratio:3/4;object-fit:cover;}
+.crumbs{color:var(--slate);font-size:.82rem;margin-bottom:28px;}
+.book-subtitle{font-style:italic;}
+.book-by{margin-bottom:12px;}
+.book-by a{text-decoration:underline;}
+.book-text{max-width:640px;margin-top:48px;line-height:1.85;}
+.book-text h2{font-size:1.4rem;margin-bottom:14px;}
+.book-text p{margin-bottom:14px;color:var(--slate);}
+.book-text ul{padding-left:18px;}
+.book-text li a{display:inline-block;padding:6px 0;text-decoration:underline;}
+.book-facts{margin-top:32px;font-size:.9rem;}
+.book-facts div{display:flex;gap:12px;padding:6px 0;}
+.book-facts dt{min-width:90px;color:var(--slate);}
+.essay-card[hidden]{display:none!important;}

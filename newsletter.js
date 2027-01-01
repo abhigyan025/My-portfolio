@@ -8,36 +8,15 @@
     window.sanityFetch = query => fetchLive(query.replace(" && hidden != true", ""));
   });
 
-  const polish = document.createElement("link");
-  polish.rel = "stylesheet";
-  polish.href = "polish.css";
-  document.head.append(polish);
-  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "premium.css" }));
-
-  // Home shows everything. Menu links open a sub-page: index.html filtered by CSS.
-  const PAGES = { about: "About", books: "Books", stories: "Stories", essays: "Essays", updates: "Latest", contact: "Contact" };
-  const slug = location.pathname.replace(/^\/|\/$/g, "");
-  const page = PAGES[slug] ? slug : "home";
-  document.body.dataset.page = page;
-  document.querySelectorAll('.nav-links a[href^="#"], #menu a[href^="#"]').forEach(a => {
-    const id = a.getAttribute("href").slice(1);
-    if (id !== "home" && !PAGES[id]) return;
-    a.href = id === "home" ? "/" : `/${id}`;
-    a.dataset.nav = id;
-    a.removeAttribute("data-section");
-    if (id === page) a.classList.add("active");
+  // Home shows everything. Menu links open a sub-page, which the server renders.
+  const page = document.body.dataset.page || "home";
+  document.querySelectorAll(".nav-links a[data-nav], #menu a[data-nav]").forEach(a => {
+    if (a.dataset.nav === (page === "book" ? "books" : page)) a.classList.add("active");
   });
-  const pageMeta = () => {
-    if (page === "home") return;
-    document.title = `${PAGES[page]} — Kumar Abhigyan`;
-    const canonical = document.querySelector("link[rel=canonical]");
-    if (canonical) canonical.href = `https://www.kumarabhigyan.ink/${page}`;
-  };
-  pageMeta();
 
   // Drop an unmatched quotation mark from the "currently working on" title.
   const fixTitle = () => {
-    const title = document.querySelector(".teaser h3");
+    const title = document.querySelector(".teaser h2");
     if (title && title.textContent.split('"').length === 2) title.textContent = title.textContent.replace('"', "");
   };
   fixTitle();
@@ -53,8 +32,8 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
   };
   const style = document.createElement("style");
   style.textContent = `
-    .classics{margin-top:40px}.classics>h3{font-size:1.4rem}.classics>p{color:var(--slate);margin-bottom:20px}
-    .classics h4{font:600 1.1rem 'Playfair Display',serif}
+    .classics{margin-top:40px}.classics>:is(h2,h3){font-size:1.4rem}.classics>p{color:var(--slate);margin-bottom:20px}
+    .classics .essay-card :is(h3,h4){font:600 1.1rem 'Playfair Display',serif}
     #stories#stories:has(.classics):not([hidden]){display:block}
     #stories#stories:has(.classics):not([hidden])+.gold-divider{display:flex}
     #stories:not(:has(.essayBtn)) :is(.featured-story,.story-grid),.featured-essay:not(:has(*)){display:none}`;
@@ -80,10 +59,10 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
       rows.forEach(([title, author, note, url]) => {
         const card = make("div", "", "essay-card");
         const link = Object.assign(make("a", "Read free", "btn secondary"), { href: url, target: "_blank", rel: "noopener noreferrer" });
-        card.append(make("h4", title), make("p", `${author}. ${note}`), link);
+        card.append(make(page === "home" ? "h4" : "h3", title), make("p", `${author}. ${note}`), link);
         grid.append(card);
       });
-      block.append(make("h3", "Classics worth reading"), make("p", "By other authors."), grid);
+      block.append(make(page === "home" ? "h3" : "h2", "Classics worth reading"), make("p", "By other authors."), grid);
       container.insertBefore(block, container.querySelector(".view-more"));
     });
   }
@@ -126,8 +105,6 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     signupMessage = s.signupMessage || "";
     const input = form?.querySelector("input[type='email']");
     if (input && s.emailPlaceholder) input.placeholder = s.emailPlaceholder;
-    if (s.titleSuffix) document.title = `${s.siteName || "Kumar Abhigyan"} — ${s.titleSuffix}`;
-    pageMeta();
     Object.entries(navKeys).forEach(([id, key]) => {
       if (s[key]) document.querySelectorAll(`a[data-nav="${id}"]`).forEach(a => { a.textContent = s[key]; });
     });
@@ -147,7 +124,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
 
     const map = new Map(Object.entries(labels).filter(([, key]) => s[key]).map(([text, key]) => [text, s[key]]));
     if (!map.size) return;
-    const relabel = () => document.querySelectorAll("button, a.btn, span.read-time, .classics>h3, .classics>p").forEach(el => {
+    const relabel = () => document.querySelectorAll("button, a.btn, span.read-time, .classics>h2, .classics>h3, .classics>p").forEach(el => {
       if (el.textContent === el.dataset.label) return;
       const next = map.get(el.textContent.trim());
       if (next) { el.dataset.label = next; el.textContent = next; }
@@ -177,7 +154,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
   [[".books-grid", 4, "sk-cover"], [".featured-grid", 2, "sk-cover"], ["#aboutTimeline", 3, "sk-line"], ["#updatesFeed", 2, "sk-line"]]
     .forEach(([selector, count, kind]) => {
       const box = document.querySelector(selector);
-      if (box) box.innerHTML = `<div class="sk ${kind}" aria-hidden="true"></div>`.repeat(count);
+      if (box && !box.querySelector("[data-ssr]")) box.innerHTML = `<div class="sk ${kind}" aria-hidden="true"></div>`.repeat(count);
     });
   setTimeout(() => document.querySelectorAll(".sk").forEach(el => el.remove()), 12000);
 
@@ -187,6 +164,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     img.dataset.src = img.getAttribute("src") || "";
     const path = local(img.dataset.src);
     if (path && !/^(localhost|127\.)/.test(location.hostname)) img.src = `/_vercel/image?url=${encodeURIComponent(path)}&w=640&q=75`;
+    else if (img.dataset.src.startsWith("https://cdn.sanity.io/")) img.src = `${img.dataset.src}?w=640&auto=format`;
   });
   // If a cover fails, try the original file, then show a title card.
   const tried = new WeakMap();
@@ -198,7 +176,7 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     const next = [img.dataset.src, /teenager/i.test(img.alt) && "/Teenager.jpg"]
       .find(src => src && !src.includes("placeholder") && !seen.has(src));
     if (next) img.src = next;
-    else img.replaceWith(Object.assign(document.createElement("div"), { className: "cover-fallback", textContent: img.alt.replace(/ cover$/, "") }));
+    else img.replaceWith(Object.assign(document.createElement("div"), { className: "cover-fallback", textContent: img.alt.replace(/^Cover of | by Kumar Abhigyan$/g, "") }));
   }, true);
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -280,15 +258,3 @@ The Cabuliwallah | Rabindranath Tagore | A little girl and a fruit seller from K
     library.replaceChildren();
   }, true);
 })();
-
-/* Read buttons open each piece's own page (preview mode keeps the pop-up). */
-document.addEventListener("click", event => {
-  const button = event.target.closest?.(".essayBtn");
-  if (!button || new URLSearchParams(location.search).has("preview")) return;
-  const panel = document.getElementById(button.dataset.target);
-  const slug = String(panel?.querySelector("h2")?.textContent ?? "").normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
-  if (!slug) return;
-  event.stopPropagation();
-  location.href = `/${panel.dataset.prefix === "story" ? "stories" : "essays"}/${encodeURIComponent(slug)}`;
-}, true);

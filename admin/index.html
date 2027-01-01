@@ -48,7 +48,7 @@ const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
 const ORDER = ["order", "Position (1 shows first)", "number", "1"], FEATURE = ["featured", "Feature it", "checkbox"];
 const WRITING = [["title", "Title", "text", "Name of the piece"], ["excerpt", "Short excerpt", "text", "One line shown on the card"], ["body", "Full text (one paragraph per line)", "textarea", "Write or paste the whole piece here"], ORDER, FEATURE];
 const TYPES = {
-  book: ["Books", [["title", "Title", "text", "Name of the book"], ["tagline", "Short description", "text", "One or two lines about it"], ["coverUrl", "Cover link", "cover", "/Teenager.jpg"], ["buyLink", "Buy link", "text", "https://…"], ["demoLink", "Preview link", "text", "https://…"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
+  book: ["Books", [["title", "Title", "text", "Name of the book"], ["tagline", "Short description", "text", "One or two lines about it"], ["subtitle", "Subtitle", "text", "Optional"], ["description", "Long description (for the book’s own page)", "textarea", "One paragraph per line"], ["publisher", "Publisher", "text", "Only if correct"], ["isbn", "ISBN", "text", "Only if the book has one"], ["pages", "Number of pages", "text", ""], ["published", "Publication date", "date"], ["coverUrl", "Cover link", "cover", "/Teenager.jpg"], ["buyLink", "Buy link", "text", "https://…"], ["demoLink", "Preview link", "text", "https://…"], ORDER, ["comingSoon", "Coming soon", "checkbox"], FEATURE]],
   essay: ["Essays", WRITING],
   shortStory: ["Short stories", WRITING],
   update: ["Updates", [["date", "Date", "date"], ["text", "Update", "text", "e.g. Started a new chapter"]]],
@@ -82,7 +82,7 @@ const LONG = /^(siteDescription|heroSubtitle|heroQuote|aboutIntro|aboutQuote|abo
 const HINTS = {
   siteName: "Kumar Abhigyan", introTagline: "Clarity takes time.", heroEyebrow: "Writer · Jharkhand, India", heroRoles: "Author • Debater • Philosopher",
   heroSubtitle: "Understanding systems, patterns, and what lies beneath the surface.", writingSince: "2024", heroQuote: "Not yet corpses.\nStill we rot.",
-  siteDescription: "Kumar Abhigyan — writer, debater, and systems thinker. Books, short stories, and essays…",
+  siteDescription: "The official website of Kumar Abhigyan, a young Indian author from Jharkhand…",
   nowLabel: "Right now", readingLabel: "Reading:", currentlyReading: "The Brothers Karamazov", writingLabel: "Writing:", currentlyWriting: "I Can, For I Am",
   currentlyWorkingLabel: "Currently working on", currentlyWorkingProject: "Juror Number 52",
   statBooksLabel: "Books", statEssaysLabel: "Essays", statStoriesLabel: "Short Stories", reachLabel: "Reach", followers: "9,000+", followersLabel: "Instagram Followers",
@@ -103,7 +103,7 @@ const HINTS = {
   subscribeHeading: "Stay Updated", subscribeDescription: "Get notified when a new book, story, or essay goes live. No spam, just writing.", subscribeButtonLabel: "Notify Me",
   emailPlaceholder: "your@email.com", signupMessage: "Email signup isn’t active yet, so your address was not saved.",
   footerName: "Kumar Abhigyan", footerTagline: "Clarity over noise.", footerEmailLabel: "Email", footerInstagramLabel: "Instagram", footerLinkedinLabel: "LinkedIn",
-  footerBackToTopLabel: "Back to top ↑", copyrightText: "© 2026 Kumar Abhigyan. All rights reserved.", footerQuote: "We suffer more in imagination than reality", titleSuffix: "Writer"
+  footerBackToTopLabel: "Back to top ↑", copyrightText: "© 2026 Kumar Abhigyan. All rights reserved.", footerQuote: "We suffer more in imagination than reality", titleSuffix: "Young Indian Author from Jharkhand"
 };
 const NOTES = { "Hide sections": "Tick a box to hide that part of the site.", "Classics reading lists": "One per line: Title | Author | Note | https link. Type none to hide a list." };
 
