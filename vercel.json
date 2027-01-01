@@ -1,11 +1,17 @@
 {
   "images": { "sizes": [640], "formats": ["image/webp"], "minimumCacheTTL": 86400 },
-  "functions": { "api/page.js": { "includeFiles": "index.html" } },
+  "functions": { "api/page.js": { "includeFiles": "template.html" } },
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/template.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/", "destination": "/api/page?page=home" },
+    { "source": "/writing", "destination": "/api/page?page=home" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/essays/:slug", "destination": "/api/piece?type=essay&slug=:slug" },
     { "source": "/stories/:slug", "destination": "/api/piece?type=shortStory&slug=:slug" },
-    { "source": "/(about|books|stories|essays|updates|contact)", "destination": "/api/page?page=$1" },
-    { "source": "/writing", "destination": "/index.html" }
+    { "source": "/books/:slug", "destination": "/api/page?page=book&slug=:slug" },
+    { "source": "/(about|books|stories|essays|updates|contact)", "destination": "/api/page?page=$1" }
   ]
 }

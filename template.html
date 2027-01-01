@@ -3,56 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Kumar Abhigyan — Writer</title>
-<meta name="description" content="Kumar Abhigyan — writer, debater, and systems thinker. Books, short stories, and essays on clarity, patterns, and the world beneath the surface." />
-<meta name="author" content="Kumar Abhigyan" />
-<link rel="canonical" href="https://www.kumarabhigyan.ink/" />
-<meta property="og:title" content="Kumar Abhigyan — Writer" />
-<meta property="og:description" content="Books, short stories, and essays on clarity, patterns, and the world beneath the surface." />
-<meta property="og:url" content="https://www.kumarabhigyan.ink/" />
-<meta property="og:site_name" content="Kumar Abhigyan" />
-<meta property="og:image" content="https://www.kumarabhigyan.ink/og.png" />
-<meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Kumar Abhigyan — Writer" />
-<meta name="twitter:description" content="Books, short stories, and essays on clarity, patterns, and the world beneath the surface." />
-<meta name="twitter:image" content="https://www.kumarabhigyan.ink/og.png" />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": "https://www.kumarabhigyan.ink/#author",
-      "name": "Kumar Abhigyan",
-      "url": "https://www.kumarabhigyan.ink/",
-      "jobTitle": "Writer",
-      "sameAs": [
-        "https://www.instagram.com/kumar.abhigyan_",
-        "https://www.linkedin.com/in/kumar-abhigyan-6891083b4"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://www.kumarabhigyan.ink/#website",
-      "url": "https://www.kumarabhigyan.ink/",
-      "name": "Kumar Abhigyan",
-      "inLanguage": "en",
-      "author": { "@id": "https://www.kumarabhigyan.ink/#author" }
-    },
-    {"@type": "Book", "name": "Dreams Beyond The Moonrise", "author": {"@id": "https://www.kumarabhigyan.ink/#author"}},
-    {"@type": "Book", "name": "The Illusion of Stability", "author": {"@id": "https://www.kumarabhigyan.ink/#author"}},
-    {"@type": "Book", "name": "Threads of Tomorrow", "author": {"@id": "https://www.kumarabhigyan.ink/#author"}},
-    {"@type": "Book", "name": "The World from an Indian Teenager's POV", "author": {"@id": "https://www.kumarabhigyan.ink/#author"}}
-  ]
-}
-</script>
-<link rel="icon" href="favicon.png" type="image/png" />
+<!--seo-->
+<link rel="icon" href="/favicon.png" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://zsm7toak.api.sanity.io" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="/style.css" />
 <style>
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -61,8 +18,11 @@
   .hero-gold-line { width: 80px; }
 }
 </style>
+<link rel="stylesheet" href="/polish.css" />
+<link rel="stylesheet" href="/premium.css" />
+<noscript><style>#intro{display:none}</style></noscript>
 </head>
-<body>
+<body data-page="home">
 
 <div class="grain" aria-hidden="true"></div>
 <div id="pageProgress" class="page-progress"></div>
@@ -75,18 +35,20 @@
   </div>
 </div>
 
+<!--/intro-->
+
 <div class="menu-overlay" id="menuOverlay"></div>
 
 <header>
   <div class="nav">
-    <div class="logo">Kumar Abhigyan</div>
+    <a class="logo" href="/">Kumar Abhigyan</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#home" data-section="home">Home</a>
-      <a href="#about" data-section="about">About</a>
-      <a href="#books" data-section="books">Books</a>
-      <a href="#stories" data-section="stories">Stories</a>
-      <a href="#essays" data-section="essays">Essays</a>
-      <a href="#contact" data-section="contact">Contact</a>
+      <a href="/" data-nav="home">Home</a>
+      <a href="/about" data-nav="about">About</a>
+      <a href="/books" data-nav="books">Books</a>
+      <a href="/stories" data-nav="stories">Stories</a>
+      <a href="/essays" data-nav="essays">Essays</a>
+      <a href="/contact" data-nav="contact">Contact</a>
     </nav>
     <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu" aria-controls="menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -95,13 +57,13 @@
 </header>
 
 <nav id="menu" class="menu" aria-label="Mobile navigation">
-  <a href="#home">Home</a>
-  <a href="#about">About</a>
-  <a href="#books">Books</a>
-  <a href="#stories">Stories</a>
-  <a href="#essays">Essays</a>
-  <a href="#updates">Latest</a>
-  <a href="#contact">Contact</a>
+  <a href="/" data-nav="home">Home</a>
+  <a href="/about" data-nav="about">About</a>
+  <a href="/books" data-nav="books">Books</a>
+  <a href="/stories" data-nav="stories">Stories</a>
+  <a href="/essays" data-nav="essays">Essays</a>
+  <a href="/updates" data-nav="updates">Latest</a>
+  <a href="/contact" data-nav="contact">Contact</a>
   <hr>
   <button id="readingToggle" class="btn secondary" type="button">Reading Mode</button>
   <button id="darkToggle" class="btn secondary" type="button">Dark Mode</button>
@@ -148,7 +110,7 @@
   <section class="teaser reveal">
     <div class="container" style="text-align:center">
       <p>Currently working on</p>
-      <h3>"Juror Number 52</h3>
+      <h2>Juror Number 52</h2>
     </div>
   </section>
 
@@ -157,7 +119,7 @@
   <section id="featured" class="featured reveal">
     <div class="container">
       <div class="featured-grid">
-        <!-- populated by script.js from the featured book -->
+        <!--featured--><!--/featured-->
       </div>
     </div>
   </section>
@@ -209,8 +171,7 @@
     <div class="container">
       <h2 class="section-title">Books</h2>
       <div class="books-grid">
-        <!-- populated by script.js -->
-        <p style="color:var(--slate)">Loading books...</p>
+        <!--books--><p style="color:var(--slate)">Loading books...</p><!--/books-->
       </div>
     </div>
   </section>
@@ -239,10 +200,10 @@
     <div class="container">
       <h2 class="section-title">Short Stories</h2>
       <div class="featured-essay featured-story">
-        <!-- populated by script.js -->
+        <!--stories-featured--><!--/stories-featured-->
       </div>
       <div class="essay-grid story-grid">
-        <!-- populated by script.js -->
+        <!--stories--><!--/stories-->
       </div>
     </div>
   </section>
@@ -253,14 +214,15 @@
     <div class="container">
       <h2 class="section-title">Essays</h2>
       <div class="featured-essay">
-        <!-- populated by script.js -->
+        <!--essays-featured--><!--/essays-featured-->
       </div>
       <div class="essay-grid">
-        <!-- populated by script.js -->
+        <!--essays--><!--/essays-->
       </div>
     </div>
   </section>
 
+  <!--reader-->
   <div id="readingMode" class="reading-mode" role="dialog" aria-modal="true" aria-label="Reader">
     <div id="progressBar" class="progress-bar"></div>
     <div class="reading-toolbar">
@@ -275,6 +237,7 @@
       <!-- populated by script.js -->
     </div>
   </div>
+  <!--/reader-->
 
   <div class="gold-divider reveal"><span></span></div>
 
@@ -282,7 +245,7 @@
     <div class="container">
       <h2 class="section-title">Latest Updates</h2>
       <div id="updatesFeed" class="updates-feed">
-        <p style="color:var(--slate);padding:24px 0">Loading updates...</p>
+        <!--updates--><p style="color:var(--slate);padding:24px 0">Loading updates...</p><!--/updates-->
       </div>
     </div>
   </section>
@@ -331,6 +294,7 @@
     <div class="footer-top">
       <p class="footer-name">Kumar Abhigyan</p>
       <p class="footer-tagline">Clarity over noise.</p>
+      <p class="footer-official">The official website of Kumar Abhigyan, an Indian author from Jharkhand.</p>
     </div>
     <div class="footer-links">
       <a href="mailto:abhigyan025@gmail.com">Email</a>
@@ -352,7 +316,7 @@
   </div>
 </div>
 
-<script src="newsletter.js" defer></script>
-<script src="script.js" defer></script>
+<script src="/newsletter.js" defer></script>
+<script src="/script.js" defer></script>
 </body>
 </html>

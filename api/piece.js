@@ -1,11 +1,10 @@
 // Reading page for one essay or story: /essays/your-title, /stories/your-title
-const SITE = "https://www.kumarabhigyan.ink";
-const API = "https://zsm7toak.api.sanity.io/v2024-01-01/data/query/production";
-const KINDS = { essay: ["essays", "Essays"], shortStory: ["stories", "Short Stories"] };
+import { SITE, NAME, AUTHOR, CACHE, esc, slugify, query, clip, author, website, breadcrumbs, headTags } from "./_seo.js";
 
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-export const slugify = title => String(title ?? "").normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase()
-  .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+const KINDS = {
+  essay: { path: "essays", label: "Essays", noun: "Essay", schema: "Article" },
+  shortStory: { path: "stories", label: "Short Stories", noun: "Short Story", schema: "ShortStory" }
+};
 
 function shell(head, body) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">${head}
@@ -32,26 +31,31 @@ footer{text-align:center;color:var(--soft);font-style:italic;font-size:1rem;marg
 }
 
 export function render(type, slug, items, settings = {}) {
-  const [path, label] = KINDS[type];
+  const { path, label, noun, schema } = KINDS[type];
   const index = items.findIndex(item => slugify(item.title) === slug);
   if (index < 0) {
-    return { status: 404, html: shell("<title>Not found — Kumar Abhigyan</title>", `<main><h1>This piece isn’t here</h1><p class="meta"><a href="/${path}">All ${label}</a></p></main>`) };
+    return { status: 404, html: shell(headTags({ title: `Not found — ${NAME}`, noindex: true }), `<main><h1>This piece isn’t here</h1><p class="meta"><a href="/${path}">All ${label}</a></p></main>`) };
   }
   const item = items[index];
   const next = items.length > 1 ? items[(index + 1) % items.length] : null;
   const lines = String(item.body ?? "").split(/\n+/).map(line => line.trim()).filter(Boolean);
   const minutes = Math.max(1, Math.round(String(item.body ?? "").trim().split(/\s+/).length / 200));
-  const url = `${SITE}/${path}/${encodeURIComponent(slug)}`;
-  const title = `${item.title} — Kumar Abhigyan`;
-  const description = item.excerpt || lines[0]?.slice(0, 155) || "";
-  const schema = JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: item.title, description, url, image: `${SITE}/og.png`,
-    author: { "@type": "Person", "@id": `${SITE}/#author`, name: "Kumar Abhigyan", url: `${SITE}/` } }).replace(/</g, "\\u003c");
-  const head = `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}">
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${schema}</script>`;
+  const pagePath = `/${path}/${encodeURIComponent(slug)}`;
+  const url = `${SITE}${pagePath}`;
+  const title = `${item.title} — ${noun} by ${NAME}`;
+  const summary = clip(item.excerpt || lines[0], 100).replace(/([^.!?…])$/, "$1.");
+  const description = `${summary} ${noun === "Essay" ? "An essay" : "A short story"} by ${NAME}, an Indian author from Jharkhand.`.trim();
+  const work = {
+    "@type": schema, "@id": `${url}#work`, headline: item.title, name: item.title, description, url, mainEntityOfPage: url,
+    image: `${SITE}/og.png`, inLanguage: "en", author: AUTHOR, isPartOf: { "@id": website["@id"] }
+  };
+  const head = headTags({
+    title, description, path: pagePath, type: "article",
+    nodes: [author(settings), website, work, breadcrumbs([["Home", "/"], [label, `/${path}`], [item.title, pagePath]])]
+  });
   const body = `<div class="bar" id="bar"></div><main>
 <div class="row"><a href="/${path}">← ${label}</a><span><button type="button" data-step="-.12">A−</button> <button type="button" data-step=".12">A+</button></span></div>
-<h1>${esc(item.title)}</h1><p class="meta">Kumar Abhigyan · ${minutes} min read</p>
+<h1>${esc(item.title)}</h1><p class="meta"><a href="/">${NAME}</a> · ${minutes} min read</p>
 <article>${lines.map(line => `<p>${esc(line)}</p>`).join("")}</article>
 <div class="row share-row"><a class="share" href="https://wa.me/?text=${encodeURIComponent(`${item.title} ${url}`)}">Share on WhatsApp</a><a class="share" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(item.title)}&url=${encodeURIComponent(url)}">Share on X</a></div>
 ${next ? `<a class="next" href="/${path}/${encodeURIComponent(slugify(next.title))}">Next: ${esc(next.title)} →</a>` : ""}
@@ -74,12 +78,10 @@ addEventListener("scroll", () => {
 export default async function handler(req, res) {
   const type = req.query.type === "shortStory" ? "shortStory" : "essay";
   try {
-    const query = `{"items": *[_type=="${type}" && hidden != true] | order(order asc){title,excerpt,body}, "settings": *[_id=="siteSettings"][0]{heroQuote,footerQuote}}`;
-    const response = await fetch(`${API}?query=${encodeURIComponent(query)}`);
-    if (!response.ok) throw new Error(`Sanity ${response.status}`);
-    const { result } = await response.json();
+    const result = await query(`{"items": *[_type=="${type}" && hidden != true] | order(order asc){title,excerpt,body}, "settings": *[_id=="siteSettings"][0]{heroQuote,footerQuote,instagramUrl,linkedinUrl}}`);
     const page = render(type, String(req.query.slug || ""), result.items, result.settings || {});
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", page.status === 200 ? CACHE : "no-store");
     return res.status(page.status).send(page.html);
   } catch (error) {
     console.error(error);

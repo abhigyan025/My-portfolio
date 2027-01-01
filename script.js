@@ -88,17 +88,18 @@ async function sanityFetch(query) {
     return data.result ?? [];
   } catch (error) {
     console.warn("Sanity fetch failed:", error);
-    return [];
+    return Object.assign([], { failed: true });
   }
 }
 
+// True when loading failed but the server already put this content on the page.
+const keepServerCopy = (result, box) => Boolean(result.failed && box?.querySelector("[data-ssr]"));
+const isPreview = new URLSearchParams(location.search).has("preview");
+const slugify = title => String(title ?? "").normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase()
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+
 /* ---------------- INTRO + HERO NAME ANIMATION ------------ */
-window.addEventListener("load", () => {
-  window.setTimeout(() => {
-    const intro = $("#intro");
-    if (intro) intro.classList.add("hide");
-  }, 2400);
-});
+window.setTimeout(() => $("#intro")?.classList.add("hide"), 2400);
 
 function animateHeroName() {
   const heroName = $(".hero-name");
@@ -249,7 +250,11 @@ function closeReadingMode() {
 document.addEventListener("click", event => {
   const target = event.target instanceof Element ? event.target : null;
   const essayButton = target?.closest(".essayBtn");
-  if (essayButton?.dataset.target) openEssay(essayButton.dataset.target);
+  // Read links open the piece's own page; preview mode shows hidden pieces in the pop-up.
+  if (essayButton?.dataset.target && isPreview) {
+    event.preventDefault();
+    openEssay(essayButton.dataset.target);
+  }
   if (target?.closest(".backToEssays")) closeReadingMode();
 });
 
@@ -310,25 +315,14 @@ function applySiteSettings(settings = {}) {
   const s = settings;
   const siteName = s.siteName;
 
-  // Browser title and SEO metadata.
+  // The server writes the title and meta tags; only visible names change here.
   if (siteName !== undefined && siteName !== null) {
-    document.title = `${siteName} — Writer`;
     setText("#intro-name", siteName);
     setText(".logo", siteName);
     setText(".footer-name", s.footerName ?? siteName);
     setText(".hero-name", siteName);
   }
   if (s.footerName !== undefined) setText(".footer-name", s.footerName);
-  if (s.siteDescription !== undefined) {
-    const description = $("meta[name='description']");
-    const ogDescription = $("meta[property='og:description']");
-    if (description) description.content = String(s.siteDescription);
-    if (ogDescription) ogDescription.content = String(s.siteDescription);
-  }
-  if (siteName !== undefined) {
-    const ogTitle = $("meta[property='og:title']");
-    if (ogTitle) ogTitle.content = `${siteName} — Writer`;
-  }
 
   // Intro and hero.
   setText(".intro-tagline", s.introTagline);
@@ -365,7 +359,7 @@ function applySiteSettings(settings = {}) {
     }
   }
   setText(".teaser .container > p", s.currentlyWorkingLabel);
-  setText(".teaser .container > h3", s.currentlyWorkingProject);
+  setText(".teaser .container > h2", s.currentlyWorkingProject);
 
   // About section.
   setText("#about .section-title", s.aboutHeading);
@@ -520,7 +514,7 @@ function makeReadingPanel(item, id, prefix) {
 function renderContentList({ items, gridSelector, featuredWrapSelector, featuredLabel, featuredBtnLabel, idPrefix, showMoreId }) {
   const grid = $(gridSelector);
   const featuredWrap = $(featuredWrapSelector);
-  if (!grid || !readingContent) return;
+  if (!grid || !readingContent || keepServerCopy(items, grid.closest("section"))) return;
 
   $$(`.essay-full[data-prefix="${idPrefix}"]`).forEach(panel => panel.remove());
 
@@ -532,8 +526,9 @@ function renderContentList({ items, gridSelector, featuredWrapSelector, featured
 
   const featured = items.find(item => item.featured) || items[0];
   const remaining = items.filter(item => item !== featured);
-  const visibleItems = remaining.slice(0, 3);
-  const hiddenItems = remaining.slice(3);
+  const pageLink = item => `/${idPrefix === "story" ? "stories" : "essays"}/${encodeURIComponent(slugify(item.title))}`;
+  const readLink = (item, id, style, label) =>
+    `<a class="btn ${style} essayBtn" href="${pageLink(item)}" data-target="${id}">${escapeHTML(label)}</a>`;
 
   if (featuredWrap) {
     const featuredId = `${idPrefix}-featured`;
@@ -542,45 +537,37 @@ function renderContentList({ items, gridSelector, featuredWrapSelector, featured
       <h3>${escapeHTML(featured.title || "Untitled")}</h3>
       <p>${escapeHTML(featured.excerpt || "")}</p>
       <div style="margin-top:24px">
-        <button class="btn primary essayBtn" type="button" data-target="${featuredId}">${escapeHTML(featuredBtnLabel)}</button>
+        ${readLink(featured, featuredId, "primary", featuredBtnLabel)}
       </div>`;
-    makeReadingPanel(featured, featuredId, idPrefix);
+    if (isPreview) makeReadingPanel(featured, featuredId, idPrefix);
   }
 
   grid.replaceChildren();
 
-  function cardHTML(item, id) {
+  function cardHTML(item, id, extra) {
     const words = String(item.body ?? "").trim().split(/\s+/).filter(Boolean).length;
     const minutes = Math.max(1, Math.round(words / 200));
     return `
-      <article class="essay-card">
+      <article class="essay-card"${extra ? " hidden" : ""}>
         <span class="read-time">${minutes} min read</span>
         <h3>${escapeHTML(item.title || "Untitled")}</h3>
         <p>${escapeHTML(item.excerpt || "")}</p>
-        <button class="btn secondary essayBtn" type="button" data-target="${id}">Read</button>
+        ${readLink(item, id, "secondary", "Read")}
       </article>`;
   }
 
-  visibleItems.forEach((item, index) => {
+  // Every card is on the page so its link can be found; Show More only reveals them.
+  remaining.forEach((item, index) => {
     const id = `${idPrefix}-${index}`;
-    grid.insertAdjacentHTML("beforeend", cardHTML(item, id));
-    makeReadingPanel(item, id, idPrefix);
+    grid.insertAdjacentHTML("beforeend", cardHTML(item, id, index >= 3));
+    if (isPreview) makeReadingPanel(item, id, idPrefix);
   });
 
-  if (hiddenItems.length) {
+  if (remaining.length > 3) {
     grid.insertAdjacentHTML("beforeend", `<div class="show-more-wrap"><button type="button" class="btn secondary" id="${showMoreId}">Show More</button></div>`);
-    const showMoreButton = document.getElementById(showMoreId);
-    showMoreButton?.addEventListener("click", event => {
-      hiddenItems.forEach((item, index) => {
-        makeReadingPanel(item, `${idPrefix}-more-${index}`, idPrefix);
-      });
-      const wrapper = event.currentTarget.closest(".show-more-wrap");
-      if (wrapper) {
-        wrapper.insertAdjacentHTML("beforebegin", hiddenItems.map((item, index) =>
-          cardHTML(item, `${idPrefix}-more-${index}`)
-        ).join(""));
-        wrapper.remove();
-      }
+    document.getElementById(showMoreId)?.addEventListener("click", event => {
+      $$(".essay-card[hidden]", grid).forEach(card => { card.hidden = false; });
+      event.currentTarget.closest(".show-more-wrap")?.remove();
     });
   }
 }
@@ -638,7 +625,7 @@ async function loadStories() {
 async function loadUpdates() {
   const updates = await sanityFetch('*[_type == "update" && hidden != true] | order(date desc)');
   const feed = $("#updatesFeed");
-  if (!feed) return;
+  if (!feed || keepServerCopy(updates, feed)) return;
 
   if (!updates.length) {
     feed.innerHTML = `<p style="color:var(--slate);padding:24px 0">No updates yet — check back soon.</p>`;
@@ -662,7 +649,7 @@ async function loadBooks() {
   const books = await sanityFetch('*[_type == "book" && hidden != true] | order(order asc)');
   const grid = $(".books-grid");
   const featuredWrap = $(".featured-grid");
-  if (!grid) return;
+  if (!grid || keepServerCopy(books, grid)) return;
 
   grid.replaceChildren();
   if (!books.length) {
@@ -673,16 +660,21 @@ async function loadBooks() {
     return;
   }
 
+  // Same rule as the server: a coming-soon book has a page once it has a long description.
+  const bookLink = (book, inner) => slugify(book.title) && (!book.comingSoon || book.description)
+    ? `<a href="/books/${encodeURIComponent(slugify(book.title))}">${inner}</a>` : inner;
+  const coverAlt = book => `Cover of ${escapeHTML(book.title || "Book")} by Kumar Abhigyan`;
+
   const featured = books.find(book => book.featured) || books[0];
   if (featuredWrap) {
     const coverURL = safeAssetURL(featured.coverUrl) || "placeholder.jpg";
     const demoURL = safeWebURL(featured.demoLink);
     const buyURL = safeWebURL(featured.buyLink);
     featuredWrap.innerHTML = `
-      <img src="${escapeHTML(coverURL)}" alt="${escapeHTML(featured.title || "Book")} cover" loading="lazy">
+      <img src="${escapeHTML(coverURL)}" alt="${coverAlt(featured)}" loading="lazy">
       <div class="featured-content">
         <span class="read-time">Latest Release</span>
-        <h2>${escapeHTML(featured.title || "Untitled")}</h2>
+        <h2>${bookLink(featured, escapeHTML(featured.title || "Untitled"))}</h2>
         <p>${escapeHTML(featured.tagline || "")}</p>
         <div class="btns">
           ${demoURL ? `<button class="btn primary demoBtn" type="button" data-demo="${escapeHTML(demoURL)}">Read Demo</button>` : ""}
@@ -700,9 +692,9 @@ async function loadBooks() {
     article.innerHTML = `
       <span class="book-index">${String(index + 1).padStart(2, "0")}</span>
       <div class="book-cover-wrap">
-        <img src="${escapeHTML(coverURL)}" alt="${escapeHTML(book.title || "Book")} cover" loading="lazy">
+        ${bookLink(book, `<img src="${escapeHTML(coverURL)}" alt="${coverAlt(book)}" loading="lazy">`)}
       </div>
-      <h3>${escapeHTML(book.title || "Untitled")}</h3>
+      <h3>${bookLink(book, escapeHTML(book.title || "Untitled"))}</h3>
       <p class="book-excerpt">${escapeHTML(book.tagline || "")}</p>
       ${book.comingSoon
         ? `<span class="read-time">Coming Soon</span>`
